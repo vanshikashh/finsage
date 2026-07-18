@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSage — Your Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:    #2F6FE0;
+  --sky-mid:    #8FC2F2;
+  --grass-top:  #7FD9A8;
+  --grass-bot:  #23935A;
+  --chrome:     #F2F5F9;
+  --white:      #FFFFFF;
+  --ink:        #0B1526;
+  --ink-soft:   #4E5D71;
+  --blue:       #1E56C7;
+  --blue-dark:  #0B2C63;
+  --green:      #1E9E5A;
+  --green-dark: #146B3E;
+  --amber:      #C77C1E;
+  --red:        #C23B3B;
+  --border:     #D6DEE8;
+  --shadow:     rgba(10,25,50,.16);
+  --pixel:      'Press Start 2P', monospace;
+  --mono:       'VT323', monospace;
+  --body:       'Nunito', sans-serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
+
+.scene{ position:fixed; inset:0; z-index:-2;
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 42%,var(--grass-top) 55%,var(--grass-bot) 100%); }
+.cloud{ position:fixed; border-radius:50px; background:rgba(255,255,255,.9); z-index:-1;
+  box-shadow:0 6px 18px rgba(10,40,90,.10); animation:drift linear infinite; }
+.sun{ position:fixed; top:18px; right:60px; width:44px; height:44px; border-radius:50%; z-index:-1;
+  background:radial-gradient(circle,#DCEBFF 30%,#8FC2F2 100%);
+  box-shadow:0 0 22px rgba(143,194,242,.6); animation:pulse 4s ease-in-out infinite; }
+@keyframes drift{ from{ transform:translateX(-220px);} to{ transform:translateX(112vw);} }
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 18px rgba(143,194,242,.5);} 50%{ box-shadow:0 0 30px rgba(143,194,242,.75);} }
+@keyframes blink{ 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+@keyframes ticker{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+.app{ padding:14px 14px 74px; max-width:1180px; margin:0 auto; }
+.win{ background:var(--chrome); border-radius:10px; overflow:hidden;
+  box-shadow:0 16px 40px var(--shadow), 0 2px 0 rgba(255,255,255,.6) inset; }
+
+.titlebar{ background:linear-gradient(180deg,var(--blue),var(--blue-dark)); padding:9px 14px;
+  display:flex; align-items:center; justify-content:space-between; }
+.titlebar-left{ display:flex; align-items:center; gap:9px; }
+.titlebar-left span{ font-family:var(--pixel); font-size:9px; color:#fff; letter-spacing:.02em; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+
+.menubar{ background:var(--chrome); border-bottom:1px solid var(--border); display:flex; padding:2px 10px; gap:2px; flex-wrap:wrap; }
+.menubar a{ font-family:var(--pixel); font-size:8px; padding:6px 10px; border-radius:6px; cursor:pointer;
+  color:var(--ink-soft); text-decoration:none; }
+.menubar a:hover{ background:var(--blue-dark); color:#fff; }
+.menubar a.active{ background:var(--blue-dark); color:#fff; }
+.menubar .accent{ color:var(--green-dark); margin-left:auto; }
+
+.ticker-wrap{ background:var(--blue-dark); display:flex; align-items:center; overflow:hidden; height:28px; }
+.ticker-live{ background:var(--green); font-family:var(--pixel); font-size:6px; color:#fff; padding:0 10px;
+  height:100%; display:flex; align-items:center; flex-shrink:0; }
+.ticker-track{ display:flex; gap:2.4rem; white-space:nowrap; animation:ticker 26s linear infinite; padding:0 1rem; }
+.ticker-item{ font-family:var(--pixel); font-size:6px; color:rgba(255,255,255,.85); display:flex; align-items:center; gap:6px; }
+.ticker-item i{ width:5px; height:5px; background:#8FC2F2; border-radius:50%; display:inline-block; }
+
+.block{ margin-bottom:16px; }
+.block-title{ font-family:var(--pixel); font-size:7px; color:var(--blue-dark); letter-spacing:.03em;
+  padding-bottom:7px; margin-bottom:9px; border-bottom:1px dashed rgba(11,44,99,.18); display:flex; justify-content:space-between; }
+
+.panel{ background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;
+  box-shadow:0 2px 6px rgba(10,25,50,.05); }
+.panel + .panel{ margin-top:8px; }
+
+.bar-track{ height:8px; background:#E9EEF4; border-radius:4px; overflow:hidden; margin-top:9px; }
+.bar-fill{ height:100%; border-radius:4px; }
+
+.prog-row{ display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+.prog-label{ font-family:var(--pixel); font-size:5.5px; width:78px; flex-shrink:0; color:var(--ink-soft); }
+.prog-track{ flex:1; height:9px; background:#E9EEF4; border-radius:4px; overflow:hidden; }
+.prog-fill{ height:100%; border-radius:4px; }
+.prog-val{ font-family:var(--mono); font-size:15px; width:52px; text-align:right; }
+
+.btn-primary{ background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border:none; border-radius:8px; padding:11px 18px; font-family:var(--pixel); font-size:7px; cursor:pointer;
+  box-shadow:0 4px 0 #0E4E2C; transition:transform .08s, box-shadow .08s; }
+.btn-primary:hover{ transform:translateY(-1px); box-shadow:0 5px 0 #0E4E2C; }
+.btn-primary:active{ transform:translateY(2px); box-shadow:0 2px 0 #0E4E2C; }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+.btn-ghost{ background:#fff; color:var(--blue-dark); border:1px solid var(--border); border-radius:8px;
+  padding:10px 16px; font-family:var(--pixel); font-size:7px; cursor:pointer; }
+.btn-ghost:hover{ border-color:var(--blue); }
+
+.chip{ font-family:var(--pixel); font-size:5.5px; padding:6px 10px; border-radius:20px; border:1px solid var(--border);
+  cursor:pointer; background:#fff; color:var(--ink); display:inline-block; }
+.chip.on{ background:var(--blue-dark); color:#fff; border-color:var(--blue-dark); }
+
+.taskbar{ position:fixed; bottom:0; left:0; right:0; height:42px; z-index:1000;
+  background:linear-gradient(180deg,var(--blue),var(--blue-dark)); display:flex; align-items:center; gap:8px; padding:0 10px;
+  box-shadow:0 -4px 14px rgba(0,0,0,.15); overflow-x:auto; }
+.start{ display:flex; align-items:center; gap:6px; background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border-radius:20px; padding:8px 16px 8px 10px; font-family:var(--pixel); font-size:7px; flex-shrink:0; }
+.task-chip{ background:rgba(255,255,255,.14); border-radius:6px; padding:8px 12px; font-family:var(--pixel);
+  font-size:6px; color:#fff; display:flex; align-items:center; gap:6px; text-decoration:none; flex-shrink:0; }
+.task-chip.clickable{ cursor:pointer; }
+.task-chip.clickable:hover, .task-chip.active{ background:rgba(255,255,255,.26); }
+.task-right{ margin-left:auto; display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.dot-live{ width:8px; height:8px; border-radius:50%; }
+.clock{ font-family:var(--pixel); font-size:7px; color:#fff; background:rgba(255,255,255,.1); padding:6px 10px; border-radius:6px; }
+
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+</style>
+<style>
+  .stage{ display:flex; justify-content:center; padding:24px 20px 8px; }
+  .story{ position:relative; width:min(380px,92vw); aspect-ratio:9/15; border-radius:18px; overflow:hidden;
+    box-shadow:0 20px 50px rgba(10,25,50,.35); display:flex; flex-direction:column; }
+  .story-dots{ position:absolute; top:12px; left:12px; right:12px; display:flex; gap:5px; z-index:5; }
+  .story-dots i{ flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.3); overflow:hidden; position:relative; }
+  .story-dots i b{ position:absolute; inset:0; background:#fff; transform-origin:left; transform:scaleX(0); }
+  .story-dots i.done b{ transform:scaleX(1); }
+  .story-dots i.active b{ animation:fillbar 4.5s linear forwards; }
+  @keyframes fillbar{ from{ transform:scaleX(0);} to{ transform:scaleX(1);} }
+
+  .card{ position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:44px 26px; color:#fff; }
+  .card.active{ display:flex; }
+  .card .eyebrow{ font-family:var(--pixel); font-size:7px; opacity:.85; margin-bottom:14px; letter-spacing:.05em; }
+  .card .big{ font-family:var(--mono); font-size:64px; line-height:1; margin-bottom:10px; }
+  .card .mid{ font-family:var(--mono); font-size:34px; line-height:1.15; margin-bottom:10px; }
+  .card p{ font-size:14px; line-height:1.6; opacity:.92; max-width:28ch; }
+  .card .tag{ margin-top:18px; font-family:var(--pixel); font-size:6px; background:rgba(255,255,255,.16);
+    padding:7px 12px; border-radius:20px; }
+
+  .nav-zone{ position:absolute; inset:0; display:flex; z-index:4; }
+  .nav-zone div{ flex:1; }
+
+  .thumb-strip{ display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; padding:0 12px 24px; }
+  .thumb{ font-family:var(--pixel); font-size:5.5px; padding:7px 11px; border-radius:20px; border:1px solid var(--border);
+    background:#fff; color:var(--ink-soft); cursor:pointer; }
+  .thumb.on{ background:var(--blue-dark); color:#fff; border-color:var(--blue-dark); }
+</style>
+</head>
+<body>
+<h1 class="sr-only">FinSage Wrapped — a swipeable story summary of your spending, built from whatever data has actually been uploaded</h1>
+
+<div class="scene"></div>
+<div class="cloud" style="width:120px;height:38px;top:6%;animation-duration:30s;"></div>
+<div class="sun"></div>
+
+<div class="app">
+  <div class="win">
+    <div class="titlebar">
+      <div class="titlebar-left"><span style="font-size:16px;">🎁</span><span>FINSAGE — YOUR WRAPPED</span></div>
+      <div class="dots"><i style="background:#8FC2F2"></i><i style="background:#7FD9A8"></i><i style="background:#0B1526"></i></div>
+    </div>
+    <div class="menubar">
+      <a href="index.html">Upload</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="wrapped.html" class="active">Wrapped</a>
+      <a href="insights.html">AI insights</a>
+      <a href="summary.html">Month summary</a>
+    </div>
+    <div class="ticker-wrap"><div class="ticker-live">LIVE</div><div style="flex:1;overflow:hidden;"><div class="ticker-track" id="tickerTrack"></div></div></div>
+
+    <div class="stage">
+      <div class="story" id="story">
+        <div class="story-dots" id="dots"></div>
+        <div class="nav-zone"><div onclick="prev()"></div><div onclick="next()"></div></div>
+        <div id="cardContainer">
+          <div class="card active" data-bg="linear-gradient(160deg,#1E56C7,#0B2C63)">
+            <div class="eyebrow">LOADING</div>
+            <div class="mid">Building your<br>Wrapped...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="thumb-strip" id="thumbStrip"></div>
+  </div>
+</div>
+
+<div class="taskbar">
+  <div class="start">🟢 START</div>
+  <a href="index.html" class="task-chip clickable">💰 FINSAGE</a>
+  <a href="dashboard.html" class="task-chip clickable">📊 DASHBOARD</a>
+  <a href="wrapped.html" class="task-chip active">🎁 WRAPPED</a>
+  <a href="insights.html" class="task-chip clickable">💡 AI INSIGHTS</a>
+  <div class="task-right">
+    <span class="dot-live" style="background:var(--green);box-shadow:0 0 6px var(--green);"></span>
+    <span class="clock" id="clock">09:41</span>
+  </div>
+</div>
+
+<script>
+function startClock(){
+  const el = document.getElementById('clock');
+  if(!el) return;
+  function tick(){
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 10000);
+}
+
+function fillTicker(items){
+  const track = document.getElementById('tickerTrack');
+  if(!track) return;
+  [...items, ...items].forEach(t => {
+    const s = document.createElement('span');
+    s.className = 'ticker-item';
+    s.innerHTML = '<i></i>' + t;
+    track.appendChild(s);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', startClock);
+
+</script>
+<script>
+  const API_URL = 'http://localhost:8000';
+
+  function fmt(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+  async function buildWrapped(){
+    try {
+      const [summaryRes, subsRes, anomalyRes, forecastRes] = await Promise.all([
+        fetch(API_URL + '/insights/summary'),
+        fetch(API_URL + '/insights/subscriptions'),
+        fetch(API_URL + '/insights/anomalies'),
+        fetch(API_URL + '/insights/forecast'),
+      ]);
+      const summary = await summaryRes.json();
+      const subs = await subsRes.json();
+      const anomalyData = await anomalyRes.json();
+      const forecast = await forecastRes.json();
+
+      if (!summary.categories.length){
+        renderCards([{
+          bg: 'linear-gradient(160deg,#1E56C7,#0B2C63)',
+          eyebrow: 'NO DATA YET',
+          mid: 'Upload a<br>statement first',
+          p: 'Your Wrapped builds itself from whatever you upload — nothing here until then.',
+          tag: 'GO TO UPLOAD →', tagLink: 'index.html',
+          label: 'Start',
+        }]);
+        fillTicker(['NO DATA UPLOADED YET']);
+        return;
+      }
+
+      const cards = [];
+
+      cards.push({
+        bg: 'linear-gradient(160deg,#1E56C7,#0B2C63)',
+        eyebrow: (summary.categories[0] ? '' : '') + 'YOUR SPEND',
+        big: fmt(summary.total_spent),
+        p: `That's what you spent — across ${summary.transaction_count} transactions. Let's see where it went.`,
+        label: 'Total',
+      });
+
+      cards.push({
+        bg: 'linear-gradient(160deg,#1E9E5A,#0F5C33)',
+        eyebrow: 'TOP CATEGORY',
+        mid: summary.top_category,
+        p: `${summary.categories[0].pct}% of your spend — ${fmt(summary.categories[0].amount)} total.`,
+        label: 'Top category',
+      });
+
+      if (subs.subscriptions.length){
+        cards.push({
+          bg: 'linear-gradient(160deg,#0B2C63,#132B52)',
+          eyebrow: 'SUBSCRIPTIONS',
+          big: subs.subscriptions.length,
+          p: `Recurring payments detected, costing an estimated ${fmt(subs.estimated_annual_cost)} a year.`,
+          label: 'Subscriptions',
+        });
+      }
+
+      if (anomalyData.anomalies.length){
+        const a = anomalyData.anomalies[0];
+        cards.push({
+          bg: 'linear-gradient(160deg,#C77C1E,#8A550F)',
+          eyebrow: 'UNUSUAL SPEND',
+          big: fmt(a.amount),
+          p: `${a.merchant} on ${a.date} — ${a.multiplier}× your typical ${a.category} transaction. Flagged automatically.`,
+          label: 'Anomaly',
+        });
+      }
+
+      if (forecast.available){
+        cards.push({
+          bg: 'linear-gradient(160deg,#1E56C7,#146B3E)',
+          eyebrow: 'LOOKING AHEAD',
+          big: fmt(forecast.predicted_next_month),
+          p: `Baseline forecast for next month, trend is ${forecast.trend}. Based on ${forecast.based_on_months.join(', ')}.`,
+          label: 'Forecast',
+        });
+      }
+
+      cards.push({
+        bg: 'linear-gradient(160deg,#0B1526,#1E56C7)',
+        eyebrow: "THAT'S THE SUMMARY",
+        mid: 'See you next<br>month 👋',
+        p: 'Your full breakdown and AI insights are one tap away.',
+        tag: 'OPEN AI INSIGHTS →', tagLink: 'insights.html',
+        label: 'Outro',
+      });
+
+      renderCards(cards);
+      fillTicker([
+        'YOUR WRAPPED IS READY',
+        'TOTAL SPEND: ' + fmt(summary.total_spent),
+        cards.length + ' MOMENTS FROM YOUR DATA',
+      ]);
+    } catch (err) {
+      renderCards([{
+        bg: 'linear-gradient(160deg,#8A2E2E,#5A1E1E)',
+        eyebrow: 'BACKEND OFFLINE',
+        mid: "Can't load your<br>Wrapped",
+        p: 'Start the backend (uvicorn app.main:app --reload --port 8000) and reload this page.',
+        label: 'Error',
+      }]);
+      fillTicker(['BACKEND OFFLINE']);
+    }
+  }
+
+  function renderCards(cardData){
+    const container = document.getElementById('cardContainer');
+    container.innerHTML = cardData.map((c, idx) => `
+      <div class="card ${idx===0?'active':''}" data-bg="${c.bg}">
+        <div class="eyebrow">${c.eyebrow || ''}</div>
+        ${c.big ? `<div class="big">${c.big}</div>` : ''}
+        ${c.mid ? `<div class="mid">${c.mid}</div>` : ''}
+        ${c.p ? `<p>${c.p}</p>` : ''}
+        ${c.tag ? `<div class="tag" style="cursor:pointer;" onclick="location.href='${c.tagLink}'">${c.tag}</div>` : ''}
+      </div>
+    `).join('');
+
+    const cards = [...container.querySelectorAll('.card')];
+    const dotsWrap = document.getElementById('dots');
+    const thumbWrap = document.getElementById('thumbStrip');
+    dotsWrap.innerHTML = '';
+    thumbWrap.innerHTML = '';
+    let i = 0, timer = null;
+
+    cards.forEach((c, idx) => {
+      const d = document.createElement('i'); d.id = 'dot'+idx; dotsWrap.appendChild(d);
+      const t = document.createElement('div'); t.className = 'thumb'; t.textContent = cardData[idx].label;
+      t.onclick = () => go(idx);
+      t.id = 'thumb'+idx;
+      thumbWrap.appendChild(t);
+    });
+
+    function render(){
+      cards.forEach((c, idx) => {
+        c.classList.toggle('active', idx===i);
+        if (idx===i) document.getElementById('story').style.background = c.dataset.bg;
+        document.getElementById('dot'+idx).className = idx<i ? 'done' : idx===i ? 'active' : '';
+        document.getElementById('thumb'+idx).classList.toggle('on', idx===i);
+      });
+      clearTimeout(timer);
+      if (cards.length > 1) timer = setTimeout(next, 4500);
+    }
+    function next(){ i = (i+1) % cards.length; render(); }
+    function prev(){ i = (i-1+cards.length) % cards.length; render(); }
+    function go(idx){ i = idx; render(); }
+
+    window.next = next;
+    window.prev = prev;
+    render();
+  }
+
+  buildWrapped();
+</script>
+</body>
+</html>

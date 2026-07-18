@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+psycopg2-binary
+python-multipart
+
+# ML — added as each phase needs them
+# sentence-transformers
+# faiss-cpu
+# scikit-learn
+# prophet
+# chromadb
+# langchain

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSage — Your bank statement, read as a story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:            #F6F1E7;   /* warm beige — paper */
+    --bg-panel:      #FFFFFF;   /* white — card surface */
+    --ink:           #16233A;   /* deep navy — primary text */
+    --ink-soft:      #4C5C71;   /* secondary navy — supporting text */
+    --line:          #D8CFBA;   /* muted hairline on beige */
+    --line-panel:    #E4E4E0;   /* hairline on white */
+    --gold:          #A3742C;   /* brass/ledger accent */
+    --teal:          #2F6F62;   /* growth / positive accent */
+    --rust:          #A6512C;   /* anomaly / attention accent */
+    --radius: 3px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 32px; }
+
+  /* ---------- header / ledger rule ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:22px 0;
+  }
+  header .wrap{ display:flex; align-items:center; justify-content:space-between; }
+  .logo{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:0.01em;
+  }
+  .logo span{ color:var(--gold); }
+  nav a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-decoration:none;
+    margin-left:28px;
+  }
+  nav a:hover{ color:var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:88px 0 64px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(34px, 5vw, 54px);
+    line-height:1.12;
+    letter-spacing:-0.01em;
+    margin:0 0 22px;
+    max-width:15ch;
+  }
+  h1 em{ font-style:italic; color:var(--gold); }
+  .lede{
+    font-size:17px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    max-width:52ch;
+    margin:0 0 34px;
+  }
+  .cta-row{ display:flex; gap:14px; align-items:center; }
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.02em;
+    padding:13px 22px;
+    border-radius:var(--radius);
+    text-decoration:none;
+    display:inline-block;
+    border:1px solid var(--ink);
+  }
+  .btn-primary{ background:var(--ink); color:var(--bg); }
+  .btn-primary:hover{ background:#233450; }
+  .btn-ghost{ color:var(--ink); border-color:var(--line); }
+  .btn-ghost:hover{ border-color:var(--ink); }
+
+  /* ---------- ledger flow diagram (signature element) ---------- */
+  .flow{
+    margin-top:72px;
+    padding:36px 0 8px;
+    border-top:1px solid var(--line);
+  }
+  .flow-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:26px;
+  }
+  .flow-diagram{ width:100%; height:auto; display:block; }
+  .flow-caption{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:18px;
+    max-width:60ch;
+    line-height:1.6;
+  }
+
+  /* ---------- section shell ---------- */
+  section{ padding:64px 0; border-top:1px solid var(--line); }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:36px;
+    gap:24px;
+  }
+  .section-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--gold);
+    margin-bottom:10px;
+    letter-spacing:0.05em;
+  }
+  h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:30px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .section-note{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    max-width:32ch;
+    text-align:right;
+    line-height:1.55;
+  }
+
+  /* ---------- category ledger rows ---------- */
+  .ledger{
+    background:var(--bg-panel);
+    border:1px solid var(--line-panel);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .ledger-row{
+    display:grid;
+    grid-template-columns:28px 1fr 120px 90px;
+    align-items:center;
+    gap:18px;
+    padding:16px 22px;
+    border-bottom:1px solid var(--line-panel);
+  }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-idx{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .ledger-name{ font-size:14.5px; font-weight:500; }
+  .ledger-sub{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; font-weight:400;}
+  .bar-track{
+    height:6px;
+    background:var(--bg);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .bar-fill{ height:100%; background:var(--ink); border-radius:2px; }
+  .ledger-pct{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    text-align:right;
+    color:var(--ink);
+  }
+
+  /* ---------- persona + wrapped cards ---------- */
+  .card-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr 0.9fr;
+    gap:1px;
+    background:var(--line-panel);
+    border:1px solid var(--line-panel);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .card{
+    background:var(--bg-panel);
+    padding:28px;
+  }
+  .card-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:14px;
+  }
+  .card h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:22px;
+    margin:0 0 10px;
+  }
+  .card p{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+    margin:0;
+  }
+  .stat-big{
+    font-family:'Fraunces', serif;
+    font-size:38px;
+    font-weight:500;
+    color:var(--ink);
+    margin:6px 0 4px;
+  }
+  .stat-delta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+  }
+  .stat-delta.up{ color:var(--rust); }
+  .stat-delta.down{ color:var(--teal); }
+
+  /* ---------- privacy strip ---------- */
+  .privacy-strip{
+    background:var(--ink);
+    color:var(--bg);
+    border-radius:var(--radius);
+    padding:34px 34px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:32px;
+  }
+  .privacy-strip h4{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:19px;
+    margin:0 0 10px;
+  }
+  .privacy-strip p{
+    font-size:13.5px;
+    line-height:1.65;
+    color:#C9D3DE;
+    margin:0;
+  }
+  .privacy-strip code{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    line-height:1.7;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    color:#DCE6EE;
+  }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:28px 0 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  footer p{ font-size:12.5px; color:var(--ink-soft); margin:0; font-family:'IBM Plex Mono', monospace;}
+
+  @media (max-width:760px){
+    .card-grid{ grid-template-columns:1fr; }
+    .privacy-strip{ grid-template-columns:1fr; }
+    .ledger-row{ grid-template-columns:20px 1fr 70px; }
+    .ledger-row .ledger-pct{ display:none; }
+    .section-head{ flex-direction:column; align-items:flex-start; }
+    .section-note{ text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">Fin<span>Sage</span></div>
+    <nav>
+      <a href="#flow">How it works</a>
+      <a href="#insights">Insights</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">/ 001 — Financial Intelligence</div>
+    <h1>Your bank statement, <em>read as a story</em>, not a spreadsheet.</h1>
+    <p class="lede">FinSage turns raw transactions into a personal financial narrative — categorized, forecasted, and explained in plain language. Every anonymization step happens on your device before anything reaches a server.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#flow">Upload a statement</a>
+      <a class="btn btn-ghost" href="#privacy">See the privacy model</a>
+    </div>
+
+    <div class="flow" id="flow">
+      <div class="flow-label">The path a transaction takes — 01 through 05</div>
+      <svg class="flow-diagram" viewBox="0 0 1000 150" xmlns="http://www.w3.org/2000/svg">
+        <line x1="60" y1="60" x2="940" y2="60" stroke="#D8CFBA" stroke-width="1"/>
+        <!-- nodes -->
+        <g font-family="IBM Plex Mono, monospace">
+          <!-- 01 -->
+          <circle cx="60" cy="60" r="7" fill="#F6F1E7" stroke="#16233A" stroke-width="1.5"/>
+          <text x="60" y="98" font-size="11" fill="#16233A" text-anchor="middle" font-weight="500">Statement</text>
+          <text x="60" y="114" font-size="10" fill="#4C5C71" text-anchor="middle">.pdf / .xlsx / .csv</text>
+
+          <!-- 02 -->
+          <circle cx="270" cy="60" r="7" fill="#F6F1E7" stroke="#16233A" stroke-width="1.5"/>
+          <text x="270" y="98" font-size="11" fill="#16233A" text-anchor="middle" font-weight="500">Browser worker</text>
+          <text x="270" y="114" font-size="10" fill="#4C5C71" text-anchor="middle">parses locally</text>
+
+          <!-- 03 -->
+          <circle cx="480" cy="60" r="7" fill="#F6F1E7" stroke="#A3742C" stroke-width="2"/>
+          <text x="480" y="98" font-size="11" fill="#A3742C" text-anchor="middle" font-weight="500">PII removed</text>
+          <text x="480" y="114" font-size="10" fill="#4C5C71" text-anchor="middle">names, accounts stripped</text>
+
+          <!-- 04 -->
+          <circle cx="690" cy="60" r="7" fill="#F6F1E7" stroke="#16233A" stroke-width="1.5"/>
+          <text x="690" y="98" font-size="11" fill="#16233A" text-anchor="middle" font-weight="500">Model inference</text>
+          <text x="690" y="114" font-size="10" fill="#4C5C71" text-anchor="middle">classify · cluster · forecast</text>
+
+          <!-- 05 -->
+          <circle cx="900" cy="60" r="7" fill="#16233A" stroke="#16233A" stroke-width="1.5"/>
+          <text x="900" y="98" font-size="11" fill="#16233A" text-anchor="middle" font-weight="500">Your story</text>
+          <text x="900" y="114" font-size="10" fill="#4C5C71" text-anchor="middle">wrapped · universe · chat</text>
+        </g>
+        <text x="60" y="34" font-size="10" fill="#A3742C" text-anchor="middle" font-family="IBM Plex Mono, monospace">01</text>
+        <text x="270" y="34" font-size="10" fill="#A3742C" text-anchor="middle" font-family="IBM Plex Mono, monospace">02</text>
+        <text x="480" y="34" font-size="10" fill="#A3742C" text-anchor="middle" font-family="IBM Plex Mono, monospace">03</text>
+        <text x="690" y="34" font-size="10" fill="#A3742C" text-anchor="middle" font-family="IBM Plex Mono, monospace">04</text>
+        <text x="900" y="34" font-size="10" fill="#A3742C" text-anchor="middle" font-family="IBM Plex Mono, monospace">05</text>
+      </svg>
+      <p class="flow-caption">Only step 03 crosses the network boundary — and by then, nothing sensitive is left in the payload.</p>
+    </div>
+  </div>
+</div>
+
+<section id="insights">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num">/ 002</div>
+        <h2>February, at a glance</h2>
+      </div>
+      <p class="section-note">A month is a ledger. Each line is a percentage of where it went.</p>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-row">
+        <span class="ledger-idx">01</span>
+        <div><div class="ledger-name">Housing</div><div class="ledger-sub">Rent, maintenance</div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:38%"></div></div>
+        <span class="ledger-pct">38%</span>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">02</span>
+        <div><div class="ledger-name">Food</div><div class="ledger-sub">Delivery, dining, groceries</div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:24%"></div></div>
+        <span class="ledger-pct">24%</span>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">03</span>
+        <div><div class="ledger-name">Travel</div><div class="ledger-sub">Cabs, metro, flights</div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:17%"></div></div>
+        <span class="ledger-pct">17%</span>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">04</span>
+        <div><div class="ledger-name">Shopping</div><div class="ledger-sub">Amazon, Myntra, Flipkart</div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:13%"></div></div>
+        <span class="ledger-pct">13%</span>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-idx">05</span>
+        <div><div class="ledger-name">Subscriptions</div><div class="ledger-sub">8 active, ₹14,500 / yr</div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:8%"></div></div>
+        <span class="ledger-pct">8%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num">/ 003</div>
+        <h2>Personality, forecast, anomaly</h2>
+      </div>
+      <p class="section-note">Three reads on the same data, side by side.</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-tag">Financial personality</div>
+        <h3>The Experience Explorer</h3>
+        <p>Frequent small purchases, a strong travel preference, and a food spend that skews toward weekends. Spending is varied rather than routine.</p>
+      </div>
+      <div class="card">
+        <div class="card-tag">May forecast</div>
+        <div class="stat-big">₹58,900</div>
+        <p class="stat-delta up">↑ 8% vs. April · 87% confidence</p>
+      </div>
+      <div class="card">
+        <div class="card-tag">Anomaly flagged</div>
+        <div class="stat-big">₹45,000</div>
+        <p class="stat-delta up">23× your average shopping transaction</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num">/ 004</div>
+        <h2>What actually leaves your device</h2>
+      </div>
+      <p class="section-note">The backend is built so it structurally cannot hold a name or account number.</p>
+    </div>
+
+    <div class="privacy-strip">
+      <div>
+        <h4>Before — on your device</h4>
+        <p>Raw statement lines, including name, account number, and bank identifiers, are parsed and stripped inside a browser worker. Nothing here ever leaves the tab.</p>
+        <code>VANSHIKA SHARMA<br>A/C 123456789 · HDFC BANK<br>SWIGGY ORDER 4521 · ₹450</code>
+      </div>
+      <div>
+        <h4>After — sent to the server</h4>
+        <p>Only category, amount, date, and merchant type are transmitted. The payload alone is not enough to identify who you are or where you bank.</p>
+        <code>{ "category": "Food",<br>&nbsp;&nbsp;"amount": 450,<br>&nbsp;&nbsp;"date": "2026-01-12",<br>&nbsp;&nbsp;"merchant_type": "food_delivery" }</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%;">
+    <p>FinSage — a financial intelligence platform</p>
+    <p>Static preview · frontend/index.html</p>
+  </div>
+</footer>
+
+</body>
+</html>
