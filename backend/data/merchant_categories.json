@@ -1,0 +1,49 @@
+{
+  "_comment": "Curated brand -> category keywords, matched via substring against the normalized merchant token (see classify() in services/classification.py). This is a real, editable dataset, not hardcoded per-transaction logic — add a brand here and every past and future transaction from it classifies correctly, no override needed. Keys are lowercase and match after normalize_merchant() strips punctuation/digits (e.g. \"Chili's\" -> \"chilis\", \"Burger King\" -> \"burger king\").",
+
+  "Food": [
+    "swiggy", "zomato", "restaurant", "cafe", "dominos", "pizza",
+    "mcdonald", "kfc", "starbucks", "dine", "eatery", "food",
+    "biryani", "bakery", "haldiram",
+    "chilis", "burger king", "ukwim", "subway", "pizza hut", "taco bell",
+    "wow momo", "faasos", "behrouz", "cafe coffee day", "ccd",
+    "barbeque nation", "social", "third wave coffee", "chaayos",
+    "wendys", "five guys", "dunkin", "baskin robbins", "natural ice cream"
+  ],
+  "Travel": [
+    "uber", "ola", "irctc", "metro", "indigo", "flight", "airlines",
+    "redbus", "railway", "airport", "cab", "taxi", "spicejet", "vistara",
+    "makemytrip", "goibibo", "yatra", "oyo", "airbnb", "rapido",
+    "air india", "akasa air", "trainman", "confirmtkt"
+  ],
+  "Shopping": [
+    "amazon", "flipkart", "myntra", "ajio", "nykaa", "meesho",
+    "shopping", "mall", "store", "reliance digital", "croma",
+    "tata cliq", "snapdeal", "decathlon", "ikea", "lenskart"
+  ],
+  "Housing": [
+    "rent", "maintenance", "landlord", "housing society", "flat",
+    "apartment"
+  ],
+  "Utilities": [
+    "airtel", "jio", "vodafone", "electricity", "recharge",
+    "broadband", "wifi", "gas bill", "water bill", "bescom", "mseb"
+  ],
+  "Entertainment": [
+    "netflix", "spotify", "hotstar", "prime video", "bookmyshow",
+    "gaana", "youtube premium", "sonyliv", "zee5", "pvr", "inox"
+  ],
+  "Groceries": [
+    "bigbasket", "grofers", "blinkit", "zepto", "dmart", "grocery",
+    "supermarket", "instamart", "jiomart", "spencers", "more supermarket"
+  ],
+  "Fees & Taxes": [
+    "gst", "bank charges", "service charge", "late fee", "penalty",
+    "stamp duty", "income tax", "tds", "processing fee", "annual fee",
+    "minimum balance", "atm fee", "sms charges", "convenience fee",
+    "foreclosure charge", "cheque bounce", "amc charge"
+  ],
+  "Income": [
+    "salary", "credited", "interest credit", "refund"
+  ]
+}

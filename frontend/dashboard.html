@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSage — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:    #2F6FE0;
+  --sky-mid:    #8FC2F2;
+  --grass-top:  #7FD9A8;
+  --grass-bot:  #23935A;
+  --chrome:     #F2F5F9;
+  --white:      #FFFFFF;
+  --ink:        #0B1526;
+  --ink-soft:   #4E5D71;
+  --blue:       #1467A8;
+  --blue-dark:  #0A3A57;
+  --green:      #1E9E5A;
+  --green-dark: #146B3E;
+  --amber:      #C77C1E;
+  --red:        #C23B3B;
+  --border:     #D6DEE8;
+  --shadow:     rgba(10,25,50,.16);
+  --pixel:      'Press Start 2P', monospace;
+  --mono:       'VT323', monospace;
+  --body:       'Nunito', sans-serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
+
+.scene{ position:fixed; inset:0; z-index:-2;
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 42%,var(--grass-top) 55%,var(--grass-bot) 100%); }
+.cloud{ position:fixed; border-radius:50px; background:rgba(255,255,255,.9); z-index:-1;
+  box-shadow:0 6px 18px rgba(10,40,90,.10); animation:drift linear infinite; }
+.sun{ position:fixed; top:18px; right:60px; width:44px; height:44px; border-radius:50%; z-index:-1;
+  background:radial-gradient(circle,#DCEBFF 30%,#8FC2F2 100%);
+  box-shadow:0 0 22px rgba(143,194,242,.6); animation:pulse 4s ease-in-out infinite; }
+@keyframes drift{ from{ transform:translateX(-220px);} to{ transform:translateX(112vw);} }
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 18px rgba(143,194,242,.5);} 50%{ box-shadow:0 0 30px rgba(143,194,242,.75);} }
+@keyframes blink{ 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+@keyframes ticker{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+.app{ padding:14px 14px 74px; max-width:1180px; margin:0 auto; }
+.win{ background:var(--chrome); border-radius:10px; overflow:hidden;
+  box-shadow:0 16px 40px var(--shadow), 0 2px 0 rgba(255,255,255,.6) inset; }
+
+.titlebar{ background:linear-gradient(180deg,var(--blue),var(--blue-dark)); padding:9px 14px;
+  display:flex; align-items:center; justify-content:space-between; }
+.titlebar-left{ display:flex; align-items:center; gap:9px; }
+.titlebar-left span{ font-family:var(--pixel); font-size:9px; color:#fff; letter-spacing:.02em; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+
+.menubar{ background:var(--chrome); border-bottom:1px solid var(--border); display:flex; padding:2px 10px; gap:2px; flex-wrap:wrap; }
+.menubar a{ font-family:var(--pixel); font-size:8px; padding:6px 10px; border-radius:6px; cursor:pointer;
+  color:var(--ink-soft); text-decoration:none; }
+.menubar a:hover{ background:var(--blue-dark); color:#fff; }
+.menubar a.active{ background:var(--blue-dark); color:#fff; }
+.menubar .accent{ color:var(--green-dark); margin-left:auto; }
+
+.ticker-wrap{ background:var(--blue-dark); display:flex; align-items:center; overflow:hidden; height:28px; }
+.ticker-live{ background:var(--green); font-family:var(--pixel); font-size:6px; color:#fff; padding:0 10px;
+  height:100%; display:flex; align-items:center; flex-shrink:0; }
+.ticker-track{ display:flex; gap:2.4rem; white-space:nowrap; animation:ticker 26s linear infinite; padding:0 1rem; }
+.ticker-item{ font-family:var(--pixel); font-size:6px; color:rgba(255,255,255,.85); display:flex; align-items:center; gap:6px; }
+.ticker-item i{ width:5px; height:5px; background:#8FC2F2; border-radius:50%; display:inline-block; }
+
+.block{ margin-bottom:16px; }
+.block-title{ font-family:var(--pixel); font-size:7px; color:var(--blue-dark); letter-spacing:.03em;
+  padding-bottom:7px; margin-bottom:9px; border-bottom:1px dashed rgba(11,44,99,.18); display:flex; justify-content:space-between; }
+
+.panel{ background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;
+  box-shadow:0 2px 6px rgba(10,25,50,.05); }
+.panel + .panel{ margin-top:8px; }
+
+.bar-track{ height:8px; background:#E9EEF4; border-radius:4px; overflow:hidden; margin-top:9px; }
+.bar-fill{ height:100%; border-radius:4px; }
+
+.prog-row{ display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+.prog-label{ font-family:var(--pixel); font-size:5.5px; width:78px; flex-shrink:0; color:var(--ink-soft); }
+.prog-track{ flex:1; height:9px; background:#E9EEF4; border-radius:4px; overflow:hidden; }
+.prog-fill{ height:100%; border-radius:4px; }
+.prog-val{ font-family:var(--mono); font-size:15px; width:52px; text-align:right; }
+
+.btn-primary{ background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border:none; border-radius:8px; padding:11px 18px; font-family:var(--pixel); font-size:7px; cursor:pointer;
+  box-shadow:0 4px 0 #0E4E2C; transition:transform .08s, box-shadow .08s; }
+.btn-primary:hover{ transform:translateY(-1px); box-shadow:0 5px 0 #0E4E2C; }
+.btn-primary:active{ transform:translateY(2px); box-shadow:0 2px 0 #0E4E2C; }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+.btn-ghost{ background:#fff; color:var(--blue-dark); border:1px solid var(--border); border-radius:8px;
+  padding:10px 16px; font-family:var(--pixel); font-size:7px; cursor:pointer; }
+.btn-ghost:hover{ border-color:var(--blue); }
+
+.chip{ font-family:var(--pixel); font-size:5.5px; padding:6px 10px; border-radius:20px; border:1px solid var(--border);
+  cursor:pointer; background:#fff; color:var(--ink); display:inline-block; }
+.chip.on{ background:var(--blue-dark); color:#fff; border-color:var(--blue-dark); }
+
+.taskbar{ position:fixed; bottom:0; left:0; right:0; height:42px; z-index:1000;
+  background:linear-gradient(180deg,var(--blue),var(--blue-dark)); display:flex; align-items:center; gap:8px; padding:0 10px;
+  box-shadow:0 -4px 14px rgba(0,0,0,.15); overflow-x:auto; }
+.start{ display:flex; align-items:center; gap:6px; background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border-radius:20px; padding:8px 16px 8px 10px; font-family:var(--pixel); font-size:7px; flex-shrink:0; }
+.task-chip{ background:rgba(255,255,255,.14); border-radius:6px; padding:8px 12px; font-family:var(--pixel);
+  font-size:6px; color:#fff; display:flex; align-items:center; gap:6px; text-decoration:none; flex-shrink:0; }
+.task-chip.clickable{ cursor:pointer; }
+.task-chip.clickable:hover, .task-chip.active{ background:rgba(255,255,255,.26); }
+.task-right{ margin-left:auto; display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.dot-live{ width:8px; height:8px; border-radius:50%; }
+.clock{ font-family:var(--pixel); font-size:7px; color:#fff; background:rgba(255,255,255,.1); padding:6px 10px; border-radius:6px; }
+
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+</style>
+<style>
+  .ledger-row{ display:grid; grid-template-columns:24px 1fr 130px 70px 18px; align-items:center; gap:14px; padding:12px 14px; border-bottom:1px solid var(--border); cursor:pointer; }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-row:hover{ background:#F6F9FC; }
+  .ledger-idx{ font-family:var(--pixel); font-size:9px; }
+  .ledger-name{ font-size:14px; font-weight:800; }
+  .ledger-sub{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; font-weight:400; }
+  .ledger-pct{ font-family:var(--mono); font-size:17px; text-align:right; }
+  .caret{ transition:transform .15s; color:var(--ink-soft); }
+  .caret.open{ transform:rotate(90deg); }
+  .drill{ display:none; background:#F6F9FC; padding:0 14px 12px 52px; }
+  .drill.open{ display:block; }
+  .merchant-row{ display:flex; justify-content:space-between; align-items:center; padding:7px 0; font-size:12px; border-bottom:1px dashed var(--border); gap:10px; }
+  .merchant-row:last-child{ border-bottom:none; }
+  .merchant-name{ font-weight:700; flex:1; }
+  .merchant-amt{ font-family:var(--mono); font-size:15px; color:var(--ink-soft); flex-shrink:0; }
+  .merchant-move{ font-size:10.5px; color:var(--ink-soft); border:1px solid var(--border); border-radius:5px;
+    padding:3px 5px; background:#fff; flex-shrink:0; cursor:pointer; max-width:110px; }
+  .merchant-move:hover{ border-color:var(--blue); }
+  .merchant-moved-note{ font-size:9.5px; color:var(--green-dark); flex-shrink:0; }
+
+  .move-wrap{ position:relative; flex-shrink:0; }
+  .move-btn{ font-family:var(--pixel); font-size:5px; padding:7px 9px; border-radius:6px; border:1px solid var(--blue-dark);
+    background:#fff; color:var(--blue-dark); cursor:pointer; box-shadow:0 3px 0 var(--blue-dark);
+    transition:transform .08s, box-shadow .08s; white-space:nowrap; }
+  .move-btn:hover{ background:#EEF3FB; }
+  .move-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--blue-dark); }
+  .move-menu{ position:absolute; right:0; top:calc(100% + 6px); background:var(--chrome);
+    border:1px solid var(--border); border-radius:8px; box-shadow:0 10px 24px var(--shadow), 0 2px 0 rgba(255,255,255,.6) inset;
+    z-index:80; min-width:140px; padding:5px; display:none; }
+  .move-menu.open{ display:block; }
+  .move-menu .move-menu-title{ font-family:var(--pixel); font-size:5px; color:var(--ink-soft); padding:5px 7px 7px; }
+  .move-menu button{ display:block; width:100%; text-align:left; font-family:var(--pixel); font-size:5.5px;
+    padding:8px 8px; border:none; background:#fff; color:var(--ink); cursor:pointer; border-radius:5px;
+    margin-bottom:2px; border:1px solid transparent; }
+  .move-menu button:hover{ background:var(--blue-dark); color:#fff; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .stat-card{ background:#fff; border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .stat-card .label{ font-family:var(--pixel); font-size:5.5px; color:var(--ink-soft); margin-bottom:8px; }
+  .stat-card .value{ font-family:var(--mono); font-size:30px; line-height:1; }
+  @media (max-width:820px){ .stat-grid{ grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<h1 class="sr-only">FinSage dashboard — this month's category breakdown, including a merchant-level drill-down into food spending</h1>
+
+
+<div class="app">
+  <div class="win">
+    <div class="titlebar">
+      <div class="titlebar-left"><span style="font-size:16px;">📊</span><span>FINSAGE — FEBRUARY DASHBOARD</span></div>
+      <div class="dots"><i style="background:#8FC2F2"></i><i style="background:#7FD9A8"></i><i style="background:#0B1526"></i></div>
+    </div>
+
+    <div class="menubar">
+      <a href="index.html">Upload</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="wrapped.html">Wrapped</a>
+      <a href="insights.html">AI insights</a>
+      <a href="summary.html">Month summary</a>
+    </div>
+
+    <div class="ticker-wrap"><div class="ticker-live">LIVE</div><div style="flex:1;overflow:hidden;"><div class="ticker-track" id="tickerTrack"></div></div></div>
+
+    <div style="padding:20px;">
+
+      <div class="block">
+        <div class="block-title">💰 AT A GLANCE <span style="font-weight:400;color:var(--ink-soft);" id="dataStatus">LOADING...</span></div>
+        <div class="stat-grid" id="statGrid">
+          <div class="stat-card"><div class="label">TOTAL SPENT</div><div class="value" style="color:var(--blue-dark);">—</div></div>
+          <div class="stat-card"><div class="label">TOP CATEGORY</div><div class="value" style="color:var(--blue-dark);font-size:22px;">—</div></div>
+          <div class="stat-card"><div class="label">SUBSCRIPTIONS</div><div class="value" style="color:var(--blue-dark);">—</div></div>
+          <div class="stat-card"><div class="label">TRANSACTIONS</div><div class="value" style="color:var(--blue-dark);">—</div></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">📁 CATEGORY BREAKDOWN<span style="font-weight:400;color:var(--ink-soft);">CLICK A ROW TO DRILL IN</span></div>
+        <div class="panel" style="padding:0;" id="ledgerContainer">
+          <div style="padding:16px; font-size:12.5px; color:var(--ink-soft);">Loading from backend...</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title" style="cursor:pointer;" onclick="toggleOverridesPanel()">
+          🏷 YOUR CATEGORY CORRECTIONS<span style="font-weight:400;color:var(--ink-soft);">CLICK TO VIEW / UNDO</span>
+        </div>
+        <div class="panel" id="overridesPanel" style="display:none;">
+          <div style="padding:14px; font-size:12.5px; color:var(--ink-soft);" id="overridesList">Loading...</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="wrapped.html" class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;">🎁 SEE WRAPPED</a>
+          <a href="insights.html" class="btn-ghost" style="text-decoration:none; display:inline-flex; align-items:center;">💡 VIEW AI INSIGHTS</a>
+          <a href="index.html" class="btn-ghost" style="text-decoration:none; display:inline-flex; align-items:center;">📤 UPLOAD ANOTHER STATEMENT</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="taskbar">
+  <div class="start">🟢 START</div>
+  <a href="index.html" class="task-chip clickable">💰 FINSAGE</a>
+  <a href="dashboard.html" class="task-chip active">📊 DASHBOARD</a>
+  <a href="wrapped.html" class="task-chip clickable">🎁 WRAPPED</a>
+  <a href="insights.html" class="task-chip clickable">💡 AI INSIGHTS</a>
+  <div class="task-right">
+    <span class="dot-live" style="background:var(--green);box-shadow:0 0 6px var(--green);"></span>
+    <span class="clock" id="clock">09:41</span>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  if (!requireAuth()) { /* redirecting to login.html */ }
+
+  const API_URL = 'http://localhost:8000';
+  const CAT_COLORS = ['var(--blue)','var(--green)','var(--amber)','var(--red)','var(--blue-dark)','var(--green-dark)'];
+  const openCategories = new Set();
+  let cachedSummary = null;
+
+  function fmt(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+  async function loadDashboard(){
+    const statusEl = document.getElementById('dataStatus');
+    try {
+      const [summaryRes, subsRes] = await Promise.all([
+        authFetch(API_URL + '/insights/summary'),
+        authFetch(API_URL + '/insights/subscriptions'),
+      ]);
+      if (!summaryRes.ok || !subsRes.ok) throw new Error('offline');
+      const summary = await summaryRes.json();
+      const subs = await subsRes.json();
+      cachedSummary = summary;
+
+      statusEl.textContent = 'LIVE FROM BACKEND';
+      statusEl.style.color = 'var(--green-dark)';
+
+      if (!summary.categories.length){
+        document.getElementById('statGrid').innerHTML =
+          '<div class="stat-card" style="grid-column:span 4;"><div class="label">NO DATA YET</div><div class="value" style="font-size:16px;color:var(--ink-soft);">Upload a statement to see real numbers here.</div></div>';
+        document.getElementById('ledgerContainer').innerHTML =
+          '<div style="padding:16px;"><a href="index.html" class="btn-primary" style="text-decoration:none;">📤 UPLOAD A STATEMENT</a></div>';
+        fillTicker(['NO DATA UPLOADED YET — VISIT THE UPLOAD PAGE TO GET STARTED']);
+        return;
+      }
+
+      document.getElementById('statGrid').innerHTML = `
+        <div class="stat-card"><div class="label">TOTAL SPENT</div><div class="value" style="color:var(--blue-dark);">${fmt(summary.total_spent)}</div></div>
+        <div class="stat-card"><div class="label">TOP CATEGORY</div><div class="value" style="color:var(--blue-dark);font-size:22px;">${summary.top_category} · ${summary.categories[0].pct}%</div></div>
+        <div class="stat-card"><div class="label">SUBSCRIPTIONS</div><div class="value" style="color:var(--blue-dark);">${subs.subscriptions.length}</div></div>
+        <div class="stat-card"><div class="label">TRANSACTIONS</div><div class="value" style="color:var(--blue-dark);">${summary.transaction_count}</div></div>
+      `;
+
+      document.getElementById('ledgerContainer').innerHTML = summary.categories.map((c, i) => `
+        <div class="ledger-row" onclick="toggleCategory('${c.category}')">
+          <span class="ledger-idx" style="color:${CAT_COLORS[i % CAT_COLORS.length]};">${String(i+1).padStart(2,'0')}</span>
+          <div><div class="ledger-name">${c.category}</div><div class="ledger-sub">${fmt(c.amount)} total</div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${c.pct}%;background:${CAT_COLORS[i % CAT_COLORS.length]};"></div></div>
+          <span class="ledger-pct">${c.pct}%</span>
+          <span class="caret" id="caret-${c.category}">▶</span>
+        </div>
+        <div class="drill" id="drill-${c.category}"></div>
+      `).join('');
+
+      fillTicker([
+        'TOTAL SPENT: ' + fmt(summary.total_spent),
+        'TOP CATEGORY: ' + summary.top_category.toUpperCase() + ' — ' + summary.categories[0].pct + '% OF SPEND',
+        subs.subscriptions.length + ' RECURRING PAYMENTS DETECTED · EST. ' + fmt(subs.estimated_annual_cost) + '/YR',
+        summary.transaction_count + ' TRANSACTIONS PROCESSED',
+      ]);
+    } catch (err) {
+      statusEl.textContent = 'BACKEND OFFLINE';
+      statusEl.style.color = 'var(--red)';
+      document.getElementById('ledgerContainer').innerHTML =
+        '<div style="padding:16px; font-size:12.5px; color:var(--ink-soft);">Can\'t reach the backend at ' + API_URL + '. Start it with <span style="font-family:var(--mono);">uvicorn app.main:app --reload --port 8000</span> from the backend folder, then reload this page.</div>';
+      fillTicker(['BACKEND OFFLINE — START IT TO SEE REAL DATA']);
+    }
+  }
+
+  let allCategories = [];
+  async function loadCategories(){
+    try {
+      const res = await authFetch(API_URL + '/merchants/categories');
+      const data = await res.json();
+      allCategories = data.categories || [];
+    } catch {
+      allCategories = [];  // recategorize dropdowns just won't render — everything else still works
+    }
+  }
+
+  async function toggleCategory(category){
+    const drill = document.getElementById('drill-' + category);
+    const caret = document.getElementById('caret-' + category);
+    const isOpen = openCategories.has(category);
+
+    if (isOpen){
+      drill.classList.remove('open');
+      caret.classList.remove('open');
+      openCategories.delete(category);
+      return;
+    }
+
+    openCategories.add(category);
+    caret.classList.add('open');
+    drill.classList.add('open');
+    drill.innerHTML = '<div style="padding:10px 0; font-size:11.5px; color:var(--ink-soft);">Loading merchants...</div>';
+
+    try {
+      if (!allCategories.length) await loadCategories();
+      const res = await authFetch(API_URL + '/insights/category/' + encodeURIComponent(category));
+      const data = await res.json();
+      drill.innerHTML = data.merchants.map((m, i) => {
+        const rowId = 'move-' + category.replace(/\s+/g,'') + '-' + i;
+        const options = allCategories.filter(c => c !== category);
+        return `
+        <div class="merchant-row">
+          <span class="merchant-name">${m.merchant}</span>
+          <span class="merchant-amt">${fmt(m.amount)} · ${m.count} txn${m.count > 1 ? 's' : ''}</span>
+          ${options.length ? `
+            <div class="move-wrap">
+              <button class="move-btn" onclick="toggleMoveMenu('${rowId}')">MOVE TO ▾</button>
+              <div class="move-menu" id="${rowId}">
+                <div class="move-menu-title">MOVE "${m.merchant.slice(0,18).toUpperCase()}" TO...</div>
+                ${options.map(c => `<button onclick="moveMerchant('${m.merchant.replace(/'/g, "\\'")}', '${c}')">${c.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>
+      `; }).join('') || '<div style="padding:6px 0; font-size:11.5px; color:var(--ink-soft);">No merchant detail available.</div>';
+    } catch {
+      drill.innerHTML = '<div style="padding:6px 0; font-size:11.5px; color:var(--red);">Could not load merchant breakdown.</div>';
+    }
+  }
+
+  // Only one move-menu open at a time; clicking anywhere else closes it.
+  function toggleMoveMenu(rowId){
+    const menu = document.getElementById(rowId);
+    const wasOpen = menu.classList.contains('open');
+    document.querySelectorAll('.move-menu.open').forEach(m => m.classList.remove('open'));
+    if (!wasOpen) menu.classList.add('open');
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.move-wrap')){
+      document.querySelectorAll('.move-menu.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // One click does the right thing automatically: we always check for
+  // near-duplicate merchants first (same leading brand word — "burger
+  // king vijaynagar" / "burger king koramangala" — not just coincidental
+  // shared filler words). If it's genuinely just this one merchant,
+  // it applies instantly, no dialog. If it finds real near-duplicates,
+  // it shows you exactly which ones — with a similarity score — and
+  // waits for confirmation before touching anything beyond what you
+  // clicked. Two earlier versions of this either matched too broadly
+  // (an auto-guessed phrase once matched 76 unrelated transactions) or
+  // too rigidly (required a separate manual step every time); this is
+  // the version that's supposed to just work.
+  async function moveMerchant(merchant, toCategory){
+    document.querySelectorAll('.move-menu.open').forEach(m => m.classList.remove('open'));
+    try {
+      const previewRes = await authFetch(API_URL + '/merchants/preview-move?merchant_token=' + encodeURIComponent(merchant));
+      if (!previewRes.ok) throw new Error('Preview failed (' + previewRes.status + ')');
+      const preview = await previewRes.json();
+
+      let applyTo = [preview.exact_match.merchant];
+
+      if (preview.needs_confirmation){
+        const list = preview.similar_merchants
+          .map(m2 => `<li>${m2.merchant} <span class="fs-sim">— ${m2.transaction_count} txn${m2.transaction_count > 1 ? 's' : ''}, ${Math.round(m2.similarity * 100)}% similar</span></li>`)
+          .join('');
+        const ok = await showConfirm(
+          '🔗 SIMILAR MERCHANTS FOUND',
+          `Also found ${preview.similar_merchants.length} likely-related merchant${preview.similar_merchants.length === 1 ? '' : 's'} — probably other branches or spellings of the same place:
+           <ul>${list}</ul>
+           Move all of these into <b>${toCategory}</b> too?<br><span class="fs-sim">"Just this one" moves only "${merchant}".</span>`,
+          { okText: 'MOVE ALL', cancelText: 'JUST THIS ONE' }
+        );
+        applyTo = ok
+          ? [preview.exact_match.merchant, ...preview.similar_merchants.map(m2 => m2.merchant)]
+          : [preview.exact_match.merchant];
+      }
+
+      const res = await authFetch(API_URL + '/merchants/category', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          merchant_token: merchant,
+          category: toCategory,
+          apply_to: applyTo,
+          confirm: applyTo.length > 1,
+        }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Update failed (' + res.status + ')');
+      const result = await res.json();
+
+      const wasOpen = new Set(openCategories);
+      openCategories.clear();
+      await loadDashboard();
+      for (const cat of wasOpen) await toggleCategory(cat);
+
+      fillTicker([`MOVED ${result.merchants_updated.length} MERCHANT${result.merchants_updated.length === 1 ? '' : 'S'} → ${toCategory.toUpperCase()} (${result.transactions_updated} TXN${result.transactions_updated === 1 ? '' : 'S'})`]);
+    } catch (err) {
+      showAlert('⚠ COULDN\'T MOVE MERCHANT', `Could not move "${merchant}" to ${toCategory}.<br><br>${(err && err.message) ? err.message : 'Unknown error — check that the backend is running.'}`, { danger: true });
+    }
+  }
+
+  let overridesLoaded = false;
+
+  async function toggleOverridesPanel(){
+    const panel = document.getElementById('overridesPanel');
+    const isOpen = panel.style.display !== 'none';
+    if (isOpen){ panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    if (!overridesLoaded) await loadOverridesPanel();
+  }
+
+  async function loadOverridesPanel(){
+    const listEl = document.getElementById('overridesList');
+    try {
+      const res = await authFetch(API_URL + '/merchants/overrides');
+      const data = await res.json();
+      overridesLoaded = true;
+
+      if (!data.overrides.length){
+        listEl.innerHTML = 'No manual corrections yet — move a merchant into a different category from the breakdown above and it\'ll show up here.';
+        return;
+      }
+
+      listEl.innerHTML = data.overrides.map(o => `
+        <div class="merchant-row">
+          <span class="merchant-name">${o.merchant} → ${o.category}</span>
+          <button class="move-btn" style="border-color:var(--red); color:var(--red); box-shadow:0 3px 0 var(--red);"
+            onclick="undoOverride('${o.merchant.replace(/'/g, "\\'")}', this)">UNDO</button>
+        </div>
+      `).join('');
+    } catch {
+      listEl.innerHTML = '<span style="color:var(--red);">Could not load corrections. Is the backend running?</span>';
+    }
+  }
+
+  async function undoOverride(merchantToken, btnEl){
+    btnEl.disabled = true;
+    btnEl.textContent = 'UNDOING...';
+    try {
+      const res = await authFetch(API_URL + '/merchants/override?merchant_token=' + encodeURIComponent(merchantToken), { method: 'DELETE' });
+      if (!res.ok) throw new Error('Undo failed');
+      const result = await res.json();
+      fillTicker([`UNDID "${merchantToken.toUpperCase()}" — ${result.transactions_reclassified} TRANSACTION${result.transactions_reclassified === 1 ? '' : 'S'} RESET TO AUTO-CLASSIFICATION`]);
+      overridesLoaded = false;
+      await loadOverridesPanel();
+      const wasOpen = new Set(openCategories);
+      openCategories.clear();
+      await loadDashboard();
+      for (const cat of wasOpen) await toggleCategory(cat);
+    } catch {
+      showAlert('⚠ COULDN\'T UNDO', `Could not undo "${merchantToken}". Is the backend running?`, { danger: true });
+      btnEl.disabled = false;
+      btnEl.textContent = 'UNDO';
+    }
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

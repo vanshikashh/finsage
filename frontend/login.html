@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSage — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:    #2F6FE0;
+  --sky-mid:    #8FC2F2;
+  --grass-top:  #7FD9A8;
+  --grass-bot:  #23935A;
+  --chrome:     #F2F5F9;
+  --white:      #FFFFFF;
+  --ink:        #0B1526;
+  --ink-soft:   #4E5D71;
+  --blue:       #1E56C7;
+  --blue-dark:  #0B2C63;
+  --green:      #1E9E5A;
+  --green-dark: #146B3E;
+  --amber:      #C77C1E;
+  --red:        #C23B3B;
+  --border:     #D6DEE8;
+  --shadow:     rgba(10,25,50,.16);
+  --pixel:      'Press Start 2P', monospace;
+  --mono:       'VT323', monospace;
+  --body:       'Nunito', sans-serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; min-height:100vh; }
+
+.scene{ position:fixed; inset:0; z-index:-2;
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 42%,var(--grass-top) 55%,var(--grass-bot) 100%); }
+.cloud{ position:fixed; border-radius:50px; background:rgba(255,255,255,.9); z-index:-1;
+  box-shadow:0 6px 18px rgba(10,40,90,.10); animation:drift linear infinite; }
+.sun{ position:fixed; top:18px; right:60px; width:44px; height:44px; border-radius:50%; z-index:-1;
+  background:radial-gradient(circle,#DCEBFF 30%,#8FC2F2 100%);
+  box-shadow:0 0 22px rgba(143,194,242,.6); animation:pulse 4s ease-in-out infinite; }
+@keyframes drift{ from{ transform:translateX(-220px);} to{ transform:translateX(112vw);} }
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 18px rgba(143,194,242,.5);} 50%{ box-shadow:0 0 30px rgba(143,194,242,.75);} }
+
+.wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+.win{ background:var(--chrome); border-radius:10px; overflow:hidden; width:100%; max-width:420px;
+  box-shadow:0 20px 50px var(--shadow), 0 2px 0 rgba(255,255,255,.6) inset; }
+
+.titlebar{ background:linear-gradient(180deg,var(--blue),var(--blue-dark)); padding:9px 14px;
+  display:flex; align-items:center; justify-content:space-between; }
+.titlebar-left{ display:flex; align-items:center; gap:9px; }
+.titlebar-left span{ font-family:var(--pixel); font-size:9px; color:#fff; letter-spacing:.02em; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+
+.tabs{ display:flex; background:var(--chrome); border-bottom:1px solid var(--border); }
+.tab{ flex:1; text-align:center; padding:12px; font-family:var(--pixel); font-size:7px; cursor:pointer;
+  color:var(--ink-soft); border-bottom:3px solid transparent; }
+.tab.active{ color:var(--blue-dark); border-bottom-color:var(--blue-dark); }
+
+.body-pad{ padding:24px 22px; }
+
+.logo-row{ text-align:center; margin-bottom:18px; }
+.logo-row .emoji{ font-size:38px; display:block; margin-bottom:6px; }
+.logo-row .tag{ font-family:var(--pixel); font-size:6.5px; color:var(--ink-soft); }
+
+label{ display:block; font-family:var(--pixel); font-size:6px; color:var(--blue-dark); margin:14px 0 6px; }
+label:first-of-type{ margin-top:0; }
+input[type="email"], input[type="password"]{
+  width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:8px;
+  font-family:var(--body); font-size:14px; background:#fff; color:var(--ink);
+  box-shadow:inset 0 2px 4px rgba(10,25,50,.05);
+}
+input[type="email"]:focus, input[type="password"]:focus{ outline:none; border-color:var(--blue); }
+
+.btn-primary{ width:100%; background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border:none; border-radius:8px; padding:13px 18px; font-family:var(--pixel); font-size:7.5px; cursor:pointer;
+  box-shadow:0 4px 0 #0E4E2C; transition:transform .08s, box-shadow .08s; margin-top:18px; }
+.btn-primary:hover{ transform:translateY(-1px); box-shadow:0 5px 0 #0E4E2C; }
+.btn-primary:active{ transform:translateY(2px); box-shadow:0 2px 0 #0E4E2C; }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+.msg{ font-size:12.5px; padding:9px 11px; border-radius:6px; margin-top:14px; line-height:1.5; display:none; }
+.msg.error{ background:#FBEAEA; color:var(--red); border:1px solid #F0C6C6; display:block; }
+.msg.ok{ background:#E9F7EF; color:var(--green-dark); border:1px solid #BFE6CE; display:block; }
+
+.privacy-note{ margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);
+  font-size:11px; color:var(--ink-soft); line-height:1.5; display:flex; gap:7px; }
+.privacy-note .lock{ flex-shrink:0; }
+
+.pixel-foot{ text-align:center; padding:12px; font-family:var(--pixel); font-size:5px; color:rgba(255,255,255,.85);
+  background:var(--blue-dark); }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <div class="win">
+    <div class="titlebar">
+      <div class="titlebar-left"><span style="font-size:16px;">💰</span><span>FINSAGE — SIGN IN</span></div>
+      <div class="dots"><i style="background:#8FC2F2"></i><i style="background:#7FD9A8"></i><i style="background:#0B1526"></i></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabLogin" onclick="setMode('login')">LOG IN</div>
+      <div class="tab" id="tabSignup" onclick="setMode('signup')">SIGN UP</div>
+    </div>
+
+    <div class="body-pad">
+      <div class="logo-row">
+        <span class="emoji">🏦</span>
+        <span class="tag" id="modeTag">WELCOME BACK</span>
+      </div>
+
+      <form id="authForm" onsubmit="handleSubmit(event)">
+        <label for="email">EMAIL</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="you@example.com">
+
+        <label for="password">PASSWORD</label>
+        <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••">
+
+        <button type="submit" class="btn-primary" id="submitBtn">LOG IN →</button>
+      </form>
+
+      <div class="msg" id="msg"></div>
+
+      <div class="privacy-note">
+        <span class="lock">🔒</span>
+        <span>Your login only ever knows your email — it's kept completely separate from your transaction data, which never carries anything identifying in the first place.</span>
+      </div>
+    </div>
+
+    <div class="pixel-foot">PRIVACY-FIRST FINANCIAL INTELLIGENCE</div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  const API_URL = 'http://localhost:8000';
+  let mode = 'login';
+
+  // Already signed in? Skip straight past the login page.
+  if (getToken()) window.location.href = 'index.html';
+
+  function setMode(next){
+    mode = next;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+    document.getElementById('modeTag').textContent = mode === 'login' ? 'WELCOME BACK' : 'CREATE YOUR ACCOUNT';
+    document.getElementById('submitBtn').textContent = mode === 'login' ? 'LOG IN →' : 'SIGN UP →';
+    document.getElementById('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    hideMsg();
+  }
+
+  function showMsg(text, type){
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+  function hideMsg(){
+    const el = document.getElementById('msg');
+    el.className = 'msg';
+  }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    hideMsg();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('submitBtn');
+
+    if (mode === 'signup' && password.length < 8){
+      showMsg('Password must be at least 8 characters.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = mode === 'login' ? 'SIGNING IN...' : 'CREATING ACCOUNT...';
+
+    fetch(API_URL + '/auth/' + mode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    })
+    .then(async r => {
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || (Array.isArray(data.detail) ? data.detail[0].msg : 'Something went wrong.'));
+      return data;
+    })
+    .then(data => {
+      setAuth(data.access_token, data.email);
+      showMsg('Signed in — redirecting...', 'ok');
+      setTimeout(() => { window.location.href = 'index.html'; }, 500);
+    })
+    .catch(err => {
+      showMsg(typeof err.message === 'string' ? err.message : 'Could not connect to the backend. Is it running on ' + API_URL + '?', 'error');
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = mode === 'login' ? 'LOG IN →' : 'SIGN UP →';
+    });
+  }
+</script>
+</body>
+</html>

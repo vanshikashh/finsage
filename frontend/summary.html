@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSage — Month-wise Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:    #2F6FE0;
+  --sky-mid:    #8FC2F2;
+  --grass-top:  #7FD9A8;
+  --grass-bot:  #23935A;
+  --chrome:     #F2F5F9;
+  --white:      #FFFFFF;
+  --ink:        #0B1526;
+  --ink-soft:   #4E5D71;
+  --blue:       #2B5FA8;
+  --blue-dark:  #142F5C;
+  --green:      #1E9E5A;
+  --green-dark: #146B3E;
+  --amber:      #C77C1E;
+  --red:        #C23B3B;
+  --border:     #D6DEE8;
+  --shadow:     rgba(10,25,50,.16);
+  --pixel:      'Press Start 2P', monospace;
+  --mono:       'VT323', monospace;
+  --body:       'Nunito', sans-serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
+
+.scene{ position:fixed; inset:0; z-index:-2;
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 42%,var(--grass-top) 55%,var(--grass-bot) 100%); }
+.cloud{ position:fixed; border-radius:50px; background:rgba(255,255,255,.9); z-index:-1;
+  box-shadow:0 6px 18px rgba(10,40,90,.10); animation:drift linear infinite; }
+.sun{ position:fixed; top:18px; right:60px; width:44px; height:44px; border-radius:50%; z-index:-1;
+  background:radial-gradient(circle,#DCEBFF 30%,#8FC2F2 100%);
+  box-shadow:0 0 22px rgba(143,194,242,.6); animation:pulse 4s ease-in-out infinite; }
+@keyframes drift{ from{ transform:translateX(-220px);} to{ transform:translateX(112vw);} }
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 18px rgba(143,194,242,.5);} 50%{ box-shadow:0 0 30px rgba(143,194,242,.75);} }
+@keyframes blink{ 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+@keyframes ticker{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+.app{ padding:14px 14px 74px; max-width:1180px; margin:0 auto; }
+.win{ background:var(--chrome); border-radius:10px; overflow:hidden;
+  box-shadow:0 16px 40px var(--shadow), 0 2px 0 rgba(255,255,255,.6) inset; }
+
+.titlebar{ background:linear-gradient(180deg,var(--blue),var(--blue-dark)); padding:9px 14px;
+  display:flex; align-items:center; justify-content:space-between; }
+.titlebar-left{ display:flex; align-items:center; gap:9px; }
+.titlebar-left span{ font-family:var(--pixel); font-size:9px; color:#fff; letter-spacing:.02em; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+
+.menubar{ background:var(--chrome); border-bottom:1px solid var(--border); display:flex; padding:2px 10px; gap:2px; flex-wrap:wrap; }
+.menubar a{ font-family:var(--pixel); font-size:8px; padding:6px 10px; border-radius:6px; cursor:pointer;
+  color:var(--ink-soft); text-decoration:none; }
+.menubar a:hover{ background:var(--blue-dark); color:#fff; }
+.menubar a.active{ background:var(--blue-dark); color:#fff; }
+.menubar .accent{ color:var(--green-dark); margin-left:auto; }
+
+.ticker-wrap{ background:var(--blue-dark); display:flex; align-items:center; overflow:hidden; height:28px; }
+.ticker-live{ background:var(--green); font-family:var(--pixel); font-size:6px; color:#fff; padding:0 10px;
+  height:100%; display:flex; align-items:center; flex-shrink:0; }
+.ticker-track{ display:flex; gap:2.4rem; white-space:nowrap; animation:ticker 26s linear infinite; padding:0 1rem; }
+.ticker-item{ font-family:var(--pixel); font-size:6px; color:rgba(255,255,255,.85); display:flex; align-items:center; gap:6px; }
+.ticker-item i{ width:5px; height:5px; background:#8FC2F2; border-radius:50%; display:inline-block; }
+
+.block{ margin-bottom:16px; }
+.block-title{ font-family:var(--pixel); font-size:7px; color:var(--blue-dark); letter-spacing:.03em;
+  padding-bottom:7px; margin-bottom:9px; border-bottom:1px dashed rgba(11,44,99,.18); display:flex; justify-content:space-between; }
+
+.panel{ background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;
+  box-shadow:0 2px 6px rgba(10,25,50,.05); }
+.panel + .panel{ margin-top:8px; }
+
+.bar-track{ height:8px; background:#E9EEF4; border-radius:4px; overflow:hidden; margin-top:9px; }
+.bar-fill{ height:100%; border-radius:4px; }
+
+.prog-row{ display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+.prog-label{ font-family:var(--pixel); font-size:5.5px; width:78px; flex-shrink:0; color:var(--ink-soft); }
+.prog-track{ flex:1; height:9px; background:#E9EEF4; border-radius:4px; overflow:hidden; }
+.prog-fill{ height:100%; border-radius:4px; }
+.prog-val{ font-family:var(--mono); font-size:15px; width:52px; text-align:right; }
+
+.btn-primary{ background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border:none; border-radius:8px; padding:11px 18px; font-family:var(--pixel); font-size:7px; cursor:pointer;
+  box-shadow:0 4px 0 #0E4E2C; transition:transform .08s, box-shadow .08s; }
+.btn-primary:hover{ transform:translateY(-1px); box-shadow:0 5px 0 #0E4E2C; }
+.btn-primary:active{ transform:translateY(2px); box-shadow:0 2px 0 #0E4E2C; }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+.btn-ghost{ background:#fff; color:var(--blue-dark); border:1px solid var(--border); border-radius:8px;
+  padding:10px 16px; font-family:var(--pixel); font-size:7px; cursor:pointer; }
+.btn-ghost:hover{ border-color:var(--blue); }
+
+.chip{ font-family:var(--pixel); font-size:5.5px; padding:6px 10px; border-radius:20px; border:1px solid var(--border);
+  cursor:pointer; background:#fff; color:var(--ink); display:inline-block; }
+.chip.on{ background:var(--blue-dark); color:#fff; border-color:var(--blue-dark); }
+
+.taskbar{ position:fixed; bottom:0; left:0; right:0; height:42px; z-index:1000;
+  background:linear-gradient(180deg,var(--blue),var(--blue-dark)); display:flex; align-items:center; gap:8px; padding:0 10px;
+  box-shadow:0 -4px 14px rgba(0,0,0,.15); overflow-x:auto; }
+.start{ display:flex; align-items:center; gap:6px; background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+  border-radius:20px; padding:8px 16px 8px 10px; font-family:var(--pixel); font-size:7px; flex-shrink:0; }
+.task-chip{ background:rgba(255,255,255,.14); border-radius:6px; padding:8px 12px; font-family:var(--pixel);
+  font-size:6px; color:#fff; display:flex; align-items:center; gap:6px; text-decoration:none; flex-shrink:0; }
+.task-chip.clickable{ cursor:pointer; }
+.task-chip.clickable:hover, .task-chip.active{ background:rgba(255,255,255,.26); }
+.task-right{ margin-left:auto; display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.dot-live{ width:8px; height:8px; border-radius:50%; }
+.clock{ font-family:var(--pixel); font-size:7px; color:#fff; background:rgba(255,255,255,.1); padding:6px 10px; border-radius:6px; }
+
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+</style>
+<style>
+  .month-row{ display:grid; grid-template-columns:110px 1fr 110px 130px 90px 80px; align-items:center; gap:12px;
+    padding:13px 14px; border-bottom:1px solid var(--border); }
+  .month-row:last-child{ border-bottom:none; }
+  .month-row.head{ font-family:var(--pixel); font-size:5.5px; color:var(--ink-soft); padding-bottom:9px; }
+  .month-name{ font-weight:800; font-size:13.5px; }
+  .month-total{ font-family:var(--mono); font-size:19px; }
+  .trend-up{ color:var(--red); }
+  .trend-down{ color:var(--green-dark); }
+  .mini-bar-track{ height:7px; background:#E9EEF4; border-radius:4px; overflow:hidden; }
+  .mini-bar-fill{ height:100%; border-radius:4px; background:var(--blue); }
+
+  .yearline{ padding:16px; }
+  .yearline svg{ width:100%; height:190px; display:block; overflow:visible; }
+  .chip-row{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .trend-chip{ font-family:var(--pixel); font-size:5.5px; padding:7px 11px; border-radius:20px;
+    border:1px solid var(--border); cursor:pointer; background:#fff; color:var(--ink-soft); transition:all .1s; }
+  .trend-chip:hover{ border-color:var(--blue); color:var(--blue-dark); }
+  .trend-chip.active{ color:#fff; border-color:transparent; }
+  .chart-tooltip{ position:absolute; background:var(--blue-dark); color:#fff; font-family:var(--mono);
+    font-size:14px; padding:5px 9px; border-radius:6px; pointer-events:none; opacity:0; transition:opacity .1s;
+    transform:translate(-50%,-115%); white-space:nowrap; z-index:20; }
+  .chart-tooltip.show{ opacity:1; }
+  .chart-wrap{ position:relative; }
+  .chart-dot{ cursor:pointer; }
+</style>
+</head>
+<body>
+<h1 class="sr-only">FinSage month-wise summary — a history of total spend, top category, and trend across recent months</h1>
+
+
+<div class="app">
+  <div class="win">
+    <div class="titlebar">
+      <div class="titlebar-left"><span style="font-size:16px;">🗓</span><span>FINSAGE — MONTH-WISE SUMMARY</span></div>
+      <div class="dots"><i style="background:#8FC2F2"></i><i style="background:#7FD9A8"></i><i style="background:#0B1526"></i></div>
+    </div>
+    <div class="menubar">
+      <a href="index.html">Upload</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="wrapped.html">Wrapped</a>
+      <a href="insights.html">AI insights</a>
+      <a href="summary.html" class="active">Month summary</a>
+    </div>
+    <div class="ticker-wrap"><div class="ticker-live">LIVE</div><div style="flex:1;overflow:hidden;"><div class="ticker-track" id="tickerTrack"></div></div></div>
+
+    <div style="padding:20px;">
+
+      <div class="block">
+        <div class="block-title">📉 SPEND TREND <span style="font-weight:400;color:var(--ink-soft);" id="trendNote">LOADING...</span></div>
+        <div class="panel yearline">
+          <div class="chip-row" id="trendCategoryChips"></div>
+          <div id="trendPanel">
+            <div style="padding:20px; font-size:12.5px; color:var(--ink-soft);">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">🗂 ALL MONTHS</div>
+        <div class="panel" style="padding:0 14px;" id="monthsPanel">
+          <div class="month-row head">
+            <span>MONTH</span><span>TOP CATEGORY</span><span>TOTAL</span><span>SPEND LEVEL</span><span>TXNS</span><span>VIEW</span>
+          </div>
+          <div style="padding:14px; font-size:12.5px; color:var(--ink-soft);">Loading...</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:12.5px; color:var(--ink-soft);" id="footerNote">History shown reflects only what's actually been uploaded — nothing is backfilled.</div>
+          <a href="index.html" class="btn-primary" style="text-decoration:none;">📤 UPLOAD NEXT STATEMENT</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="taskbar">
+  <div class="start">🟢 START</div>
+  <a href="index.html" class="task-chip clickable">💰 FINSAGE</a>
+  <a href="dashboard.html" class="task-chip clickable">📊 DASHBOARD</a>
+  <a href="wrapped.html" class="task-chip clickable">🎁 WRAPPED</a>
+  <a href="insights.html" class="task-chip clickable">💡 AI INSIGHTS</a>
+  <div class="task-right">
+    <span class="dot-live" style="background:var(--green);box-shadow:0 0 6px var(--green);"></span>
+    <span class="clock" id="clock">09:41</span>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  if (!requireAuth()) { /* redirecting to login.html */ }
+
+  const API_URL = 'http://localhost:8000';
+  function fmt(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  const CAT_COLORS_BY_LEVEL = (pct) => pct > 30 ? 'var(--red)' : pct > 15 ? 'var(--amber)' : 'var(--blue)';
+
+  const CATEGORY_COLORS = {
+    'All spend':    '#1E56C7',
+    'Food':         '#C77C1E',
+    'Travel':       '#1E9E5A',
+    'Shopping':     '#8E44AD',
+    'Housing':      '#0B2C63',
+    'Utilities':    '#2E86AB',
+    'Entertainment':'#D9534F',
+    'Groceries':    '#5C8A3A',
+    'Fees & Taxes': '#A83630',
+    'Income':       '#146B3E',
+  };
+  function colorFor(cat){ return CATEGORY_COLORS[cat] || '#4E5D71'; }
+
+  let trendData = null;      // { months, categories } from category-trend
+  let selectedCategory = 'All spend';
+
+  async function loadSummary(){
+    try {
+      const [monthlyRes, trendRes] = await Promise.all([
+        authFetch(API_URL + '/insights/monthly'),
+        authFetch(API_URL + '/insights/category-trend'),
+      ]);
+      if (!monthlyRes.ok) throw new Error('offline');
+      const data = await monthlyRes.json();
+      const months = data.months;
+      trendData = trendRes.ok ? await trendRes.json() : { months: [], categories: {} };
+
+      if (!months.length){
+        document.getElementById('monthsPanel').innerHTML =
+          '<div style="padding:14px; font-size:12.5px; color:var(--ink-soft);">No statements uploaded yet. <a href="index.html">Upload one</a> to see your history.</div>';
+        document.getElementById('trendPanel').innerHTML =
+          '<div style="padding:20px; font-size:12.5px; color:var(--ink-soft);">Nothing to chart yet.</div>';
+        document.getElementById('trendNote').textContent = 'NO DATA';
+        fillTicker(['NO STATEMENTS UPLOADED YET']);
+        return;
+      }
+
+      document.getElementById('trendNote').textContent = months.length + ' MONTH' + (months.length > 1 ? 'S' : '') + ' OF DATA';
+
+      // table
+      const rows = months.map(m => `
+        <div class="month-row">
+          <span class="month-name">${m.month}</span><span>${m.top_category ? m.top_category + ' · ' + m.top_category_pct + '%' : '—'}</span>
+          <span class="month-total">${fmt(m.total_spent)}</span>
+          <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${Math.min(100, m.top_category_pct * 2.5)}%;background:${CAT_COLORS_BY_LEVEL(m.top_category_pct)};"></div></div>
+          <span>${m.transaction_count}</span>
+          <a href="dashboard.html" class="btn-ghost" style="text-align:center;">OPEN</a>
+        </div>`).join('');
+      document.getElementById('monthsPanel').innerHTML = `
+        <div class="month-row head">
+          <span>MONTH</span><span>TOP CATEGORY</span><span>TOTAL</span><span>SPEND LEVEL</span><span>TXNS</span><span>VIEW</span>
+        </div>${rows}`;
+
+      // category chips: "All spend" (from /insights/monthly totals) + every category that appears
+      const chipCats = ['All spend', ...Object.keys(trendData.categories || {})];
+      document.getElementById('trendCategoryChips').innerHTML = chipCats.map(cat => `
+        <span class="trend-chip ${cat === selectedCategory ? 'active' : ''}" data-cat="${cat}"
+          style="${cat === selectedCategory ? `background:${colorFor(cat)};` : ''}"
+          onclick="selectTrendCategory('${cat.replace(/'/g,"\\'")}')">${cat.toUpperCase()}</span>
+      `).join('');
+
+      renderTrendChart(months);
+
+      const highest = months.reduce((a,b) => a.total_spent > b.total_spent ? a : b);
+      const lowest = months.reduce((a,b) => a.total_spent < b.total_spent ? a : b);
+      fillTicker([
+        months.length + ' MONTH' + (months.length > 1 ? 'S' : '') + ' OF HISTORY AVAILABLE',
+        'HIGHEST: ' + highest.month + ' · ' + fmt(highest.total_spent),
+        'LOWEST: ' + lowest.month + ' · ' + fmt(lowest.total_spent),
+      ]);
+    } catch (err) {
+      document.getElementById('trendNote').textContent = 'BACKEND OFFLINE';
+      document.getElementById('monthsPanel').innerHTML =
+        '<div style="padding:14px; font-size:12.5px; color:var(--red);">Backend offline. Start it with uvicorn, then reload.</div>';
+      fillTicker(['BACKEND OFFLINE']);
+    }
+  }
+
+  function selectTrendCategory(cat){
+    selectedCategory = cat;
+    document.querySelectorAll('.trend-chip').forEach(chip => {
+      const isActive = chip.dataset.cat === cat;
+      chip.classList.toggle('active', isActive);
+      chip.style.background = isActive ? colorFor(cat) : '';
+    });
+    // Re-render using whatever months/values apply to the newly selected category
+    const months = (trendData.months && trendData.months.length ? trendData.months : []).map(m => ({ month: m }));
+    renderTrendChart(null);
+  }
+
+  function renderTrendChart(monthlyFallback){
+    // Values for the selected category come from category-trend; "All
+    // spend" uses monthly totals (same numbers shown in the table above).
+    let months, values;
+    if (selectedCategory === 'All spend'){
+      // Re-derive from the months table data cached on the DOM isn't
+      // available here, so re-fetch is avoided by keeping it in a closure —
+      // simplest correct approach: use trendData.months for x-axis and sum
+      // every category per month for the "All spend" line.
+      months = trendData.months || [];
+      values = months.map((m, i) => Object.values(trendData.categories || {}).reduce((sum, arr) => sum + (arr[i] || 0), 0));
+    } else {
+      months = trendData.months || [];
+      values = (trendData.categories && trendData.categories[selectedCategory]) || months.map(() => 0);
+    }
+
+    const panel = document.getElementById('trendPanel');
+    if (months.length < 2){
+      panel.innerHTML = '<div style="padding:20px; font-size:12.5px; color:var(--ink-soft);">Need at least 2 months of data to draw a trend line — currently have ' + months.length + '.</div>';
+      return;
+    }
+
+    const w = 640, h = 190, pad = 30;
+    const max = Math.max(...values, 1);
+    const min = Math.min(...values, 0);
+    const range = (max - min) || 1;
+    const step = (w - pad * 2) / (months.length - 1);
+    const points = values.map((v, i) => {
+      const x = pad + i * step;
+      const y = h - 25 - ((v - min) / range) * (h - 55);
+      return [x, y];
+    });
+    const lineStr = points.map(p => p.join(',')).join(' ');
+    const areaStr = lineStr + ` ${points[points.length-1][0]},${h-20} ${points[0][0]},${h-20}`;
+    const color = colorFor(selectedCategory);
+    const circles = points.map((p, i) => `<circle class="chart-dot" cx="${p[0]}" cy="${p[1]}" r="5" fill="${color}" stroke="#fff" stroke-width="2" data-month="${months[i]}" data-value="${values[i]}"/>`).join('');
+    const labels = months.map((m, i) => `<text x="${points[i][0]}" y="${h-6}" text-anchor="middle">${m.slice(2)}</text>`).join('');
+
+    panel.innerHTML = `
+      <div class="chart-wrap">
+        <svg viewBox="0 0 ${w} ${h}" id="trendSvg">
+          <polyline points="${lineStr}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="${areaStr}" fill="${color}22" stroke="none"/>
+          <g>${circles}</g>
+          <g font-family="Press Start 2P, monospace" font-size="6" fill="#4E5D71">${labels}</g>
+        </svg>
+        <div class="chart-tooltip" id="chartTooltip"></div>
+      </div>`;
+
+    const tooltip = document.getElementById('chartTooltip');
+    const svg = document.getElementById('trendSvg');
+    svg.querySelectorAll('.chart-dot').forEach(dot => {
+      dot.addEventListener('mouseenter', e => {
+        const rect = svg.getBoundingClientRect();
+        const cx = parseFloat(dot.getAttribute('cx')) / w * rect.width;
+        const cy = parseFloat(dot.getAttribute('cy')) / h * rect.height;
+        tooltip.textContent = dot.dataset.month + ': ' + fmt(parseFloat(dot.dataset.value));
+        tooltip.style.left = cx + 'px';
+        tooltip.style.top = cy + 'px';
+        tooltip.classList.add('show');
+        dot.setAttribute('r', 7);
+      });
+      dot.addEventListener('mouseleave', () => {
+        tooltip.classList.remove('show');
+        dot.setAttribute('r', 5);
+      });
+    });
+  }
+
+  loadSummary();
+</script>
+</body>
+</html>

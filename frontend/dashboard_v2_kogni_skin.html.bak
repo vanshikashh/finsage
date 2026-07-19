@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSage — Financial Health OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:    #2F6FE0;
+    --sky-mid:    #8FC2F2;
+    --grass-top:  #7FD9A8;
+    --grass-bot:  #23935A;
+    --chrome:     #F2F5F9;
+    --white:      #FFFFFF;
+    --ink:        #0B1526;
+    --ink-soft:   #4E5D71;
+    --blue:       #1E56C7;
+    --blue-dark:  #0B2C63;
+    --green:      #1E9E5A;
+    --green-dark: #146B3E;
+    --amber:      #C77C1E;
+    --red:        #C23B3B;
+    --border:     #D6DEE8;
+    --shadow:     rgba(10,25,50,.16);
+    --pixel:      'Press Start 2P', monospace;
+    --mono:       'VT323', monospace;
+    --body:       'Nunito', sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
+
+  .scene{ position:fixed; inset:0; z-index:-2;
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 42%,var(--grass-top) 55%,var(--grass-bot) 100%); }
+  .cloud{ position:fixed; border-radius:50px; background:rgba(255,255,255,.9); z-index:-1;
+    box-shadow:0 6px 18px rgba(10,40,90,.10); animation:drift linear infinite; }
+  .sun{ position:fixed; top:18px; right:60px; width:44px; height:44px; border-radius:50%; z-index:-1;
+    background:radial-gradient(circle,#DCEBFF 30%,#8FC2F2 100%);
+    box-shadow:0 0 22px rgba(143,194,242,.6); animation:pulse 4s ease-in-out infinite; }
+  @keyframes drift{ from{ transform:translateX(-220px);} to{ transform:translateX(112vw);} }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 18px rgba(143,194,242,.5);} 50%{ box-shadow:0 0 30px rgba(143,194,242,.75);} }
+  @keyframes blink{ 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+  @keyframes ticker{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  .app{ padding:14px 14px 74px; max-width:1180px; margin:0 auto; }
+  .win{ background:var(--chrome); border-radius:10px; overflow:hidden;
+    box-shadow:0 16px 40px var(--shadow), 0 2px 0 rgba(255,255,255,.6) inset; }
+
+  .titlebar{ background:linear-gradient(180deg,var(--blue),var(--blue-dark)); padding:9px 14px;
+    display:flex; align-items:center; justify-content:space-between; }
+  .titlebar-left{ display:flex; align-items:center; gap:9px; }
+  .titlebar-left span{ font-family:var(--pixel); font-size:9px; color:#fff; letter-spacing:.02em; }
+  .dots{ display:flex; gap:6px; }
+  .dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+
+  .menubar{ background:var(--chrome); border-bottom:1px solid var(--border); display:flex; padding:2px 10px; gap:2px; }
+  .menubar span{ font-family:var(--pixel); font-size:8px; padding:6px 10px; border-radius:6px; cursor:pointer; color:var(--ink-soft); }
+  .menubar span:hover{ background:var(--blue-dark); color:#fff; }
+  .menubar .accent{ color:var(--green-dark); margin-left:auto; }
+
+  .ticker-wrap{ background:var(--blue-dark); display:flex; align-items:center; overflow:hidden; height:28px; }
+  .ticker-live{ background:var(--green); font-family:var(--pixel); font-size:6px; color:#fff; padding:0 10px;
+    height:100%; display:flex; align-items:center; flex-shrink:0; }
+  .ticker-track{ display:flex; gap:2.4rem; white-space:nowrap; animation:ticker 26s linear infinite; padding:0 1rem; }
+  .ticker-item{ font-family:var(--pixel); font-size:6px; color:rgba(255,255,255,.85); display:flex; align-items:center; gap:6px; }
+  .ticker-item i{ width:5px; height:5px; background:#8FC2F2; border-radius:50%; display:inline-block; }
+
+  .grid{ display:grid; grid-template-columns:220px 1fr 220px; }
+  @media (max-width:920px){ .grid{ grid-template-columns:1fr; } }
+
+  .col{ padding:14px; }
+  .col-l{ border-right:1px solid var(--border); }
+  .col-r{ border-left:1px solid var(--border); }
+  .block{ margin-bottom:16px; }
+  .block-title{ font-family:var(--pixel); font-size:7px; color:var(--blue-dark); letter-spacing:.03em;
+    padding-bottom:7px; margin-bottom:9px; border-bottom:1px dashed rgba(11,44,99,.18); display:flex; justify-content:space-between; }
+
+  .panel{ background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;
+    box-shadow:0 2px 6px rgba(10,25,50,.05); }
+  .panel + .panel{ margin-top:8px; }
+
+  .state-name{ font-family:var(--mono); font-size:44px; line-height:1; }
+  .state-score{ font-family:var(--pixel); font-size:7px; color:var(--ink-soft); margin-top:5px; }
+  .state-msg{ font-size:12.5px; color:var(--ink-soft); margin-top:8px; line-height:1.55; }
+  .bar-track{ height:8px; background:#E9EEF4; border-radius:4px; overflow:hidden; margin-top:9px; }
+  .bar-fill{ height:100%; border-radius:4px; }
+
+  .debt-num{ font-family:var(--mono); font-size:36px; }
+  .debt-unit{ font-family:var(--pixel); font-size:5.5px; color:var(--ink-soft); margin-left:6px; }
+  .prog-row{ display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+  .prog-label{ font-family:var(--pixel); font-size:5.5px; width:70px; flex-shrink:0; color:var(--ink-soft); }
+  .prog-track{ flex:1; height:9px; background:#E9EEF4; border-radius:4px; overflow:hidden; }
+  .prog-fill{ height:100%; border-radius:4px; }
+  .prog-val{ font-family:var(--mono); font-size:15px; width:44px; text-align:right; }
+
+  .btn-primary{ width:100%; margin-top:10px; background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+    border:none; border-radius:8px; padding:11px 0; font-family:var(--pixel); font-size:7px; cursor:pointer;
+    box-shadow:0 4px 0 #0E4E2C; transition:transform .08s, box-shadow .08s; }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 5px 0 #0E4E2C; }
+  .btn-primary:active{ transform:translateY(2px); box-shadow:0 2px 0 #0E4E2C; }
+
+  .streak-strip{ display:flex; gap:6px; margin-top:9px; }
+  .streak-day{ flex:1; aspect-ratio:1; border-radius:5px; display:flex; align-items:center; justify-content:center;
+    font-family:var(--pixel); font-size:6px; color:#fff; }
+
+  .chart-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .trend-pill{ font-family:var(--pixel); font-size:5.5px; padding:3px 8px; border-radius:20px; }
+
+  .heatgrid{ display:grid; grid-template-columns:repeat(24,1fr); gap:2px; background:#E9EEF4; padding:5px; border-radius:6px; }
+  .heatgrid div{ height:15px; border-radius:2px; cursor:help; transition:filter .15s; }
+  .heatgrid div:hover{ filter:brightness(1.3); }
+  .heat-labels{ display:flex; justify-content:space-between; margin-top:4px; }
+  .heat-labels span{ font-family:var(--pixel); font-size:4.5px; color:var(--ink-soft); }
+
+  .shap-card{ border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:7px; cursor:default;
+    transition:transform .1s, box-shadow .1s; }
+  .shap-card:hover{ transform:translateY(-1px); box-shadow:0 4px 10px rgba(10,25,50,.12); }
+  .shap-head{ padding:6px 9px; display:flex; justify-content:space-between; font-family:var(--pixel); font-size:5.5px; color:#fff; }
+  .shap-body{ background:var(--white); padding:8px 10px; }
+  .shap-tip{ font-size:12px; font-weight:800; margin-bottom:5px; }
+  .shap-bar{ height:4px; background:#E9EEF4; border-radius:2px; overflow:hidden; }
+  .shap-fill{ height:100%; }
+
+  .peak-card{ border-radius:8px; padding:10px 12px; margin-bottom:7px; }
+  .peak-label{ font-family:var(--pixel); font-size:5px; color:rgba(255,255,255,.65); margin-bottom:3px; }
+  .peak-val{ font-family:var(--mono); font-size:22px; color:#fff; line-height:1; }
+  .peak-sub{ font-size:10.5px; color:rgba(255,255,255,.8); margin-top:3px; }
+
+  .taskbar{ position:fixed; bottom:0; left:0; right:0; height:42px; z-index:1000;
+    background:linear-gradient(180deg,var(--blue),var(--blue-dark)); display:flex; align-items:center; gap:8px; padding:0 10px;
+    box-shadow:0 -4px 14px rgba(0,0,0,.15); }
+  .start{ display:flex; align-items:center; gap:6px; background:linear-gradient(180deg,var(--green),var(--green-dark)); color:#fff;
+    border-radius:20px; padding:8px 16px 8px 10px; font-family:var(--pixel); font-size:7px; }
+  .task-chip{ background:rgba(255,255,255,.14); border-radius:6px; padding:8px 12px; font-family:var(--pixel);
+    font-size:6px; color:#fff; display:flex; align-items:center; gap:6px; }
+  .task-chip.clickable{ cursor:pointer; }
+  .task-chip.clickable:hover{ background:rgba(255,255,255,.22); }
+  .task-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .dot-live{ width:8px; height:8px; border-radius:50%; }
+  .clock{ font-family:var(--pixel); font-size:7px; color:#fff; background:rgba(255,255,255,.1); padding:6px 10px; border-radius:6px; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(6,16,32,.55); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:5000; padding:16px; }
+  .overlay.show{ display:flex; }
+  .modal{ background:var(--chrome); width:min(680px,96vw); max-height:88vh; border-radius:12px; overflow:hidden;
+    display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  .modal-title{ background:linear-gradient(180deg,var(--blue),var(--blue-dark)); padding:10px 14px; display:flex; align-items:center; gap:8px; }
+  .modal-title span{ font-family:var(--pixel); font-size:8px; color:#fff; }
+  .modal-close{ margin-left:auto; width:22px; height:22px; border-radius:6px; background:var(--red); color:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:var(--pixel); font-size:9px; }
+  .modal-body{ padding:16px; overflow:auto; }
+  .field-label{ font-family:var(--pixel); font-size:5.5px; color:var(--ink-soft); margin-bottom:5px; }
+  select{ width:100%; font-family:var(--mono); font-size:19px; padding:7px 10px; border-radius:7px; border:1px solid var(--border); background:#fff; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chip{ font-family:var(--pixel); font-size:5.5px; padding:6px 10px; border-radius:20px; border:1px solid var(--border);
+    cursor:pointer; background:#fff; color:var(--ink); }
+  .chip.on{ background:var(--blue-dark); color:#fff; border-color:var(--blue-dark); }
+  .context-card{ background:var(--blue-dark); border-radius:8px; padding:10px 12px; margin:14px 0; display:flex; gap:12px; align-items:center; }
+
+  .menu-section{ border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:8px; }
+  .menu-head{ padding:7px 12px; font-family:var(--pixel); font-size:6px; color:#fff; }
+  .menu-items{ display:grid; grid-template-columns:1fr 1fr; gap:7px; padding:9px; background:#F6F8FB; }
+  @media (max-width:560px){ .menu-items{ grid-template-columns:1fr; } }
+  .item-card{ background:#fff; border:1px solid var(--border); border-radius:7px; padding:10px 11px; }
+  .item-title{ font-weight:800; font-size:13px; margin-bottom:3px; }
+  .item-time{ font-family:var(--pixel); font-size:4.5px; color:var(--ink-soft); margin-bottom:4px; }
+  .item-why{ font-size:11px; color:var(--ink-soft); line-height:1.45; margin-bottom:6px; }
+  .item-start{ font-family:var(--pixel); font-size:4.5px; color:var(--blue-dark); background:#E7EFFB; border-radius:5px;
+    padding:4px 6px; display:inline-block; }
+
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+</style>
+</head>
+<body>
+<h2 class="sr-only">FinSage financial health dashboard showing spending pulse, budget debt, a weekly spend trend chart, a transaction-activity heatmap, the factors driving this month's spend, and a Mindful Spend Menu tool for choosing an intentional alternative before an impulse purchase.</h2>
+
+<div class="scene"></div>
+<div class="cloud" style="width:120px;height:38px;top:6%;animation-duration:30s;"></div>
+<div class="cloud" style="width:80px;height:26px;top:14%;animation-duration:40s;animation-delay:9s;"></div>
+<div class="cloud" style="width:150px;height:46px;top:3%;animation-duration:34s;animation-delay:4s;"></div>
+<div class="sun"></div>
+
+<div class="app">
+  <div class="win">
+
+    <div class="titlebar">
+      <div class="titlebar-left"><span style="font-size:16px;">💰</span><span>FINSAGE — FINANCIAL HEALTH OS</span></div>
+      <div class="dots"><i style="background:#8FC2F2"></i><i style="background:#7FD9A8"></i><i style="background:#0B1526"></i></div>
+    </div>
+
+    <div class="menubar">
+      <span>File</span><span>View</span><span>Reports</span><span>Help</span>
+      <span class="accent" onclick="openMenu()">🍽 Mindful spend menu</span>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker-live">LIVE</div>
+      <div style="flex:1;overflow:hidden;">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="col col-l">
+
+        <div class="block">
+          <div class="block-title">💰 FINANCIAL PULSE</div>
+          <div class="panel">
+            <div class="state-name" style="color:var(--amber);">Tight</div>
+            <div class="state-score">0.52 / 1.0</div>
+            <div class="bar-track"><div class="bar-fill" style="width:52%;background:linear-gradient(90deg,#E0AE6B,var(--amber));"></div></div>
+            <div class="state-msg">You're spending faster than your usual pace this month. Nothing urgent, but worth a look before the weekend.</div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">📉 BUDGET DEBT</div>
+          <div class="panel">
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="debt-num">₹2,300</span><span class="debt-unit">OVER PACE</span>
+            </div>
+            <div class="bar-track" style="margin-top:8px;"><div class="bar-fill" style="width:38%;background:linear-gradient(90deg,var(--amber),var(--red));"></div></div>
+            <div style="font-family:var(--pixel);font-size:5px;color:var(--red);margin-top:4px;">38% of this month's buffer used</div>
+            <div style="font-size:11.5px;color:var(--ink-soft);margin-top:7px;">To get back on pace: <strong>₹115/day</strong> less through month end</div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">📊 SPEND SOURCES</div>
+          <div class="panel">
+            <div class="prog-row"><span class="prog-label">DINING OUT</span><div class="prog-track"><div class="prog-fill" style="width:75%;background:linear-gradient(90deg,var(--red),#DE8686);"></div></div><span class="prog-val">₹920</span></div>
+            <div class="prog-row"><span class="prog-label">SHOPPING</span><div class="prog-track"><div class="prog-fill" style="width:58%;background:linear-gradient(90deg,var(--amber),#E8C589);"></div></div><span class="prog-val">₹710</span></div>
+            <div class="prog-row"><span class="prog-label">SUBSCRIPTIONS</span><div class="prog-track"><div class="prog-fill" style="width:42%;background:linear-gradient(90deg,var(--blue),#8FC2F2);"></div></div><span class="prog-val">₹510</span></div>
+            <div class="prog-row"><span class="prog-label">IMPULSE BUYS</span><div class="prog-track"><div class="prog-fill" style="width:25%;background:linear-gradient(90deg,var(--green),#8FD9AE);"></div></div><span class="prog-val">₹160</span></div>
+            <button class="btn-primary" onclick="openMenu()">🍽 MINDFUL SPEND MENU</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">🔥 SAVINGS STREAK</div>
+          <div class="panel">
+            <div style="font-family:var(--mono);font-size:30px;color:var(--green-dark);line-height:1;">4 days</div>
+            <div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">of staying under your daily budget</div>
+            <div class="streak-strip">
+              <div class="streak-day" style="background:var(--green);">M</div>
+              <div class="streak-day" style="background:var(--green);">T</div>
+              <div class="streak-day" style="background:var(--green);">W</div>
+              <div class="streak-day" style="background:var(--green);">T</div>
+              <div class="streak-day" style="background:var(--amber);">F</div>
+              <div class="streak-day" style="background:#E9EEF4;color:#93A0AF;">S</div>
+              <div class="streak-day" style="background:#E9EEF4;color:#93A0AF;">S</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col">
+
+        <div class="block">
+          <div class="chart-head">
+            <div class="block-title" style="border:none;padding:0;margin:0;">📈 7-DAY SPEND TREND</div>
+            <div class="trend-pill" style="background:#E7EFFB;color:var(--blue-dark);">↑ 8% vs. last week · avg ₹1,240/day</div>
+          </div>
+          <div class="panel">
+            <svg viewBox="0 0 560 160" style="width:100%;height:150px;display:block;">
+              <polyline points="10,95 90,85 170,100 250,60 330,78 410,50 490,40 550,35" fill="none" stroke="#1E56C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="10,95 90,85 170,100 250,60 330,78 410,50 490,40 550,35 550,150 10,150" fill="rgba(30,86,199,.08)" stroke="none"/>
+              <g fill="#1E56C7">
+                <circle cx="10" cy="95" r="4"/><circle cx="90" cy="85" r="4"/><circle cx="170" cy="100" r="4"/>
+                <circle cx="250" cy="60" r="4"/><circle cx="330" cy="78" r="4"/><circle cx="410" cy="50" r="4"/>
+                <circle cx="490" cy="40" r="4"/><circle cx="550" cy="35" r="5" fill="#C23B3B"/>
+              </g>
+              <g font-family="Press Start 2P, monospace" font-size="6" fill="#4E5D71">
+                <text x="10" y="12">MON</text><text x="90" y="12">TUE</text><text x="170" y="12">WED</text>
+                <text x="250" y="12">THU</text><text x="330" y="12">FRI</text><text x="410" y="12">SAT</text><text x="490" y="12">SUN</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">💳 TRANSACTION ACTIVITY — 24HR</div>
+          <div class="panel">
+            <div class="heatgrid" id="heatgrid"></div>
+            <div class="heat-labels"><span>12AM</span><span>6AM</span><span>12PM</span><span>6PM</span><span>11PM</span></div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">↕️ TRANSACTION DYNAMICS</div>
+          <div class="panel" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div>
+              <div class="prog-row"><span class="prog-label">FREQUENCY</span><div class="prog-track"><div class="prog-fill" style="width:82%;background:linear-gradient(90deg,var(--red),#DE8686);"></div></div><span class="prog-val">14/day</span></div>
+              <div class="prog-row"><span class="prog-label">AVG SIZE</span><div class="prog-track"><div class="prog-fill" style="width:55%;background:linear-gradient(90deg,var(--amber),#E8C589);"></div></div><span class="prog-val">₹430</span></div>
+              <div class="prog-row"><span class="prog-label">PLANNED</span><div class="prog-track"><div class="prog-fill" style="width:34%;background:linear-gradient(90deg,var(--green),#8FD9AE);"></div></div><span class="prog-val">34%</span></div>
+            </div>
+            <div>
+              <div style="font-family:var(--pixel);font-size:5.5px;color:var(--blue-dark);margin-bottom:5px;">DIAGNOSIS</div>
+              <div style="font-size:11.5px;color:var(--ink-soft);line-height:1.6;"><strong style="color:var(--red);">Reactive.</strong> High transaction frequency with a low planned-purchase share reads as spend-in-the-moment behavior rather than considered buying.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col col-r">
+
+        <div class="block">
+          <div class="block-title">💡 WHAT'S DRIVING YOUR SPEND<span style="font-weight:400;color:var(--ink-soft);">HOVER</span></div>
+          <div id="shapCards"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">🕐 BEST AND WORST DAY</div>
+          <div class="peak-card" style="background:var(--green-dark);">
+            <div class="peak-label">YOUR BEST DAY</div>
+            <div class="peak-val">Tue</div>
+            <div class="peak-sub">₹340 spent · fully planned</div>
+          </div>
+          <div class="peak-card" style="background:#8A2E2E;">
+            <div class="peak-label">YOUR TOUGHEST DAY</div>
+            <div class="peak-val">Fri nights</div>
+            <div class="peak-sub">₹1,850 avg · mostly impulse</div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">🏅 THIS WEEK</div>
+          <div class="panel" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">🛡️</span><span style="font-size:11.5px;font-weight:800;">Subscription slayer — cancelled 1 unused</span></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">🌱</span><span style="font-size:11.5px;font-weight:800;">No-spend weekend — 2 days running</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="background:var(--chrome);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:6px 12px;">
+      <span style="font-family:var(--pixel);font-size:5.5px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;gap:5px;"><i style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;"></i>API</span>
+      <span style="font-family:var(--pixel);font-size:5.5px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;gap:5px;"><i style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;"></i>SYNC</span>
+      <span style="font-family:var(--pixel);font-size:5.5px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;gap:5px;"><i style="width:6px;height:6px;border-radius:50%;background:#B7C1CC;display:inline-block;"></i>FORECAST</span>
+      <span style="margin-left:auto;font-family:var(--pixel);font-size:5.5px;color:var(--ink-soft);">312 TRANSACTIONS · 09:41</span>
+    </div>
+  </div>
+</div>
+
+<div class="taskbar">
+  <div class="start">🟢 START</div>
+  <div class="task-chip">💰 FINSAGE</div>
+  <div class="task-chip clickable" onclick="openMenu()">🍽 MINDFUL SPEND MENU</div>
+  <div class="task-chip">TIGHT</div>
+  <div class="task-right">
+    <span class="dot-live" style="background:var(--green);box-shadow:0 0 6px var(--green);"></span>
+    <span class="clock" id="clock">09:41</span>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-title">
+      <span style="font-size:16px;">🍽</span><span>MINDFUL SPEND MENU</span>
+      <div class="modal-close" onclick="closeMenu()">×</div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  function tick(){
+    const d = new Date();
+    document.getElementById('clock').textContent =
+      String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 10000);
+
+  const tickerItems = [
+    'PULSE: TIGHT — spending faster than usual pace',
+    'BUDGET: ₹2,300 over pace this month',
+    'SAVINGS STREAK: 4 days running',
+    '312 TRANSACTIONS TRACKED THIS MONTH',
+    'SPEND SCORE: 0.52 / 1.0',
+  ];
+  const track = document.getElementById('tickerTrack');
+  [...tickerItems, ...tickerItems].forEach(t => {
+    const s = document.createElement('span');
+    s.className = 'ticker-item';
+    s.innerHTML = '<i></i>' + t;
+    track.appendChild(s);
+  });
+
+  const heat = document.getElementById('heatgrid');
+  const vals = [40,30,20,10,10,15,60,90,70,50,55,65,95,80,60,55,50,65,85,140,190,160,120,80];
+  vals.forEach(v => {
+    const d = document.createElement('div');
+    const c = v > 150 ? '#C23B3B' : v > 100 ? '#C77C1E' : v > 60 ? '#1E56C7' : '#1E9E5A';
+    d.style.background = c;
+    d.style.opacity = 0.4 + v/220;
+    d.title = '₹' + v + ' avg spend this hour';
+    heat.appendChild(d);
+  });
+
+  const shapData = [
+    { title:'Weekend shopping', tip:'Saturday and Sunday purchases are running well above weekday levels', bad:true, val:0.184 },
+    { title:'Subscription creep', tip:'Two new recurring charges appeared this month', bad:true, val:0.121 },
+    { title:'Late-night orders', tip:'Orders placed after 10pm are rarely on your planned list', bad:true, val:0.098 },
+    { title:'Consistent budgeting', tip:'Weekday spending has stayed close to plan all month', bad:false, val:0.062 },
+  ];
+  const shapWrap = document.getElementById('shapCards');
+  shapData.forEach(d => {
+    const good = !d.bad;
+    const pct = Math.round(Math.abs(d.val) * 300);
+    const card = document.createElement('div');
+    card.className = 'shap-card';
+    card.innerHTML = `
+      <div class="shap-head" style="background:${good ? 'linear-gradient(90deg,#1E9E5A,#146B3E)' : 'linear-gradient(90deg,#1E56C7,#0B2C63)'};">
+        <span>${d.title.toUpperCase()}</span><span>${good?'▼':'▲'} ${d.val.toFixed(3)}</span>
+      </div>
+      <div class="shap-body">
+        <div class="shap-tip">${d.tip}</div>
+        <div class="shap-bar"><div class="shap-fill" style="width:${pct}%;background:${good?'#1E9E5A':'#1E56C7'};"></div></div>
+      </div>`;
+    shapWrap.appendChild(card);
+  });
+
+  const INTERESTS = ['Free', 'Under ₹200', 'At home', 'Outdoors', 'Social', 'Solo', 'Creative', 'Food'];
+  let selected = new Set(['Free','At home','Solo']);
+
+  function renderMenuForm(){
+    document.getElementById('modalBody').innerHTML = `
+      <div class="field-label" style="font-family:var(--pixel);font-size:6px;color:var(--blue-dark);margin-bottom:12px;">BEFORE YOU BUY — WHAT'S GOING ON?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><div class="field-label">MOOD</div>
+          <select id="mood"><option>Bored</option><option>Stressed</option><option>Excited</option><option>FOMO</option><option>Tired</option><option>Celebrating</option></select>
+        </div>
+        <div><div class="field-label">TEMPTED TO SPEND</div>
+          <select id="time"><option>Under ₹500</option><option selected>₹500 – ₹1,500</option><option>₹1,500 – ₹5,000</option><option>Over ₹5,000</option></select>
+        </div>
+      </div>
+      <div class="field-label" style="margin-top:12px;">WHAT SOUNDS GOOD RIGHT NOW</div>
+      <div class="chip-row" id="chipRow"></div>
+      <div class="context-card">
+        <div style="font-family:var(--mono);font-size:26px;color:#F2C46B;">Tight</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.8);line-height:1.4;">You're ₹2,300 over pace this month.<br><span style="font-family:var(--pixel);font-size:4.5px;color:rgba(255,255,255,.5);">MENU IS CALIBRATED TO THIS BUDGET STATE</span></div>
+      </div>
+      <button class="btn-primary" onclick="generateMenu()">🍽 GENERATE MY MENU</button>
+    `;
+    const chipRow = document.getElementById('chipRow');
+    INTERESTS.forEach(i => {
+      const c = document.createElement('div');
+      c.className = 'chip' + (selected.has(i) ? ' on' : '');
+      c.textContent = i;
+      c.onclick = () => { selected.has(i) ? selected.delete(i) : selected.add(i); c.classList.toggle('on'); };
+      chipRow.appendChild(c);
+    });
+  }
+
+  function generateMenu(){
+    const mood = document.getElementById('mood').value;
+    const time = document.getElementById('time').value;
+    document.getElementById('modalBody').innerHTML = `
+      <div style="background:#0B1526;border-radius:8px;padding:20px;text-align:center;font-family:var(--mono);font-size:16px;color:#1E9E5A;line-height:2;">
+        &gt; READING YOUR BUDGET STATE...<br>
+        &gt; MATCHING MOOD: ${mood.toUpperCase()}<br>
+        &gt; CURATING MINDFUL ALTERNATIVES...<br>
+        &gt; <span style="animation:blink .8s steps(1) infinite;">█</span>
+      </div>`;
+    setTimeout(() => renderResults(mood, time), 1100);
+  }
+
+  function renderResults(mood, time){
+    const sections = [
+      { emoji:'🥗', title:'PAUSE — FREE FIRST', color:'linear-gradient(90deg,#1E9E5A,#146B3E)', items:[
+        ['Add it to a 48-hour wishlist','2 min','Most impulse urges fade by then','Open your notes app, write it down'],
+        ['Check your budget dashboard','3 min','See the real impact before buying','Open the spend sources panel'],
+      ]},
+      { emoji:'🍽', title:'REDIRECT — USE THE ENERGY', color:'linear-gradient(90deg,#1E56C7,#0B2C63)', items:[
+        ['Sell or return one thing you don\\'t use','15 min','Turns clutter into actual budget room','Open your marketplace app'],
+        ['Move ₹200 into your savings goal instead','1 min','Same impulse, opposite direction','Open your savings transfer'],
+      ]},
+      { emoji:'🍮', title:'IF YOU STILL WANT IT', color:'linear-gradient(90deg,#C77C1E,#8A550F)', items:[
+        ['Buy it — but cap it at your planned amount','—','A planned treat isn\\'t a slip','Set a firm ₹ limit before checkout'],
+      ]},
+    ];
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-family:var(--pixel);font-size:6px;color:var(--blue-dark);">YOUR MENU — ${mood.toUpperCase()} · ${time.toUpperCase()}</div>
+      <div class="chip" onclick="renderMenuForm()" style="cursor:pointer;">← BACK</div>
+    </div>`;
+    sections.forEach(s => {
+      html += `<div class="menu-section"><div class="menu-head" style="background:${s.color};">${s.emoji} ${s.title}</div><div class="menu-items">`;
+      s.items.forEach(([name,t,why,start]) => {
+        html += `<div class="item-card">
+          <div class="item-title">${name}</div>
+          <div class="item-time">${t.toUpperCase()}</div>
+          <div class="item-why">${why}</div>
+          <div class="item-start">START: ${start}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    html += `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#1E9E5A;display:inline-block;box-shadow:0 0 4px #1E9E5A;"></span>
+      <span style="font-family:var(--pixel);font-size:4.5px;color:var(--ink-soft);">A PAUSE BEFORE THE PURCHASE, NOT A NO</span>
+    </div>`;
+    document.getElementById('modalBody').innerHTML = html;
+  }
+
+  function openMenu(){ renderMenuForm(); document.getElementById('overlay').classList.add('show'); }
+  function closeMenu(){ document.getElementById('overlay').classList.remove('show'); }
+</script>
+</body>
+</html>
