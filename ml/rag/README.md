@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # RAG assistant — IMPLEMENTED
 
 Live at `POST /assistant/ask`. Implementation lives in `backend/app/services/`:
@@ -26,3 +27,11 @@ add a vector store — not before there's a real query that needs it.
 Works without any API key configured (deterministic template fallback
 in `llm.py`) — set `ANTHROPIC_API_KEY` in the backend's environment for
 LLM-generated prose instead of the template.
+=======
+# RAG assistant
+
+Embedding retrieval + structured pre-aggregation + LLM reasoning for
+natural-language financial questions. See Section 3.7.
+
+Phase: 5
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895

@@ -16,8 +16,13 @@
   --white:      #FFFFFF;
   --ink:        #0B1526;
   --ink-soft:   #4E5D71;
+<<<<<<< HEAD
   --blue:       #2B5FA8;
   --blue-dark:  #142F5C;
+=======
+  --blue:       #1E56C7;
+  --blue-dark:  #0B2C63;
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   --green:      #1E9E5A;
   --green-dark: #146B3E;
   --amber:      #C77C1E;
@@ -128,6 +133,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   .mini-bar-fill{ height:100%; border-radius:4px; background:var(--blue); }
 
   .yearline{ padding:16px; }
+<<<<<<< HEAD
   .yearline svg{ width:100%; height:190px; display:block; overflow:visible; }
   .chip-row{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
   .trend-chip{ font-family:var(--pixel); font-size:5.5px; padding:7px 11px; border-radius:20px;
@@ -140,11 +146,20 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   .chart-tooltip.show{ opacity:1; }
   .chart-wrap{ position:relative; }
   .chart-dot{ cursor:pointer; }
+=======
+  .yearline svg{ width:100%; height:170px; display:block; }
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 </style>
 </head>
 <body>
 <h1 class="sr-only">FinSage month-wise summary — a history of total spend, top category, and trend across recent months</h1>
 
+<<<<<<< HEAD
+=======
+<div class="scene"></div>
+<div class="cloud" style="width:120px;height:38px;top:6%;animation-duration:30s;"></div>
+<div class="sun"></div>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 
 <div class="app">
   <div class="win">
@@ -165,11 +180,16 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
 
       <div class="block">
         <div class="block-title">📉 SPEND TREND <span style="font-weight:400;color:var(--ink-soft);" id="trendNote">LOADING...</span></div>
+<<<<<<< HEAD
         <div class="panel yearline">
           <div class="chip-row" id="trendCategoryChips"></div>
           <div id="trendPanel">
             <div style="padding:20px; font-size:12.5px; color:var(--ink-soft);">Loading...</div>
           </div>
+=======
+        <div class="panel yearline" id="trendPanel">
+          <div style="padding:20px; font-size:12.5px; color:var(--ink-soft);">Loading...</div>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
         </div>
       </div>
 
@@ -206,14 +226,44 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   </div>
 </div>
 
+<<<<<<< HEAD
 <script src="shared.js"></script>
 <script>
   if (!requireAuth()) { /* redirecting to login.html */ }
 
+=======
+<script>
+function startClock(){
+  const el = document.getElementById('clock');
+  if(!el) return;
+  function tick(){
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 10000);
+}
+
+function fillTicker(items){
+  const track = document.getElementById('tickerTrack');
+  if(!track) return;
+  [...items, ...items].forEach(t => {
+    const s = document.createElement('span');
+    s.className = 'ticker-item';
+    s.innerHTML = '<i></i>' + t;
+    track.appendChild(s);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', startClock);
+
+</script>
+<script>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   const API_URL = 'http://localhost:8000';
   function fmt(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
   const CAT_COLORS_BY_LEVEL = (pct) => pct > 30 ? 'var(--red)' : pct > 15 ? 'var(--amber)' : 'var(--blue)';
 
+<<<<<<< HEAD
   const CATEGORY_COLORS = {
     'All spend':    '#1E56C7',
     'Food':         '#C77C1E',
@@ -241,6 +291,14 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       const data = await monthlyRes.json();
       const months = data.months;
       trendData = trendRes.ok ? await trendRes.json() : { months: [], categories: {} };
+=======
+  async function loadSummary(){
+    try {
+      const res = await fetch(API_URL + '/insights/monthly');
+      if (!res.ok) throw new Error('offline');
+      const data = await res.json();
+      const months = data.months;
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 
       if (!months.length){
         document.getElementById('monthsPanel').innerHTML =
@@ -268,6 +326,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
           <span>MONTH</span><span>TOP CATEGORY</span><span>TOTAL</span><span>SPEND LEVEL</span><span>TXNS</span><span>VIEW</span>
         </div>${rows}`;
 
+<<<<<<< HEAD
       // category chips: "All spend" (from /insights/monthly totals) + every category that appears
       const chipCats = ['All spend', ...Object.keys(trendData.categories || {})];
       document.getElementById('trendCategoryChips').innerHTML = chipCats.map(cat => `
@@ -277,6 +336,36 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       `).join('');
 
       renderTrendChart(months);
+=======
+      // trend chart
+      if (months.length < 2){
+        document.getElementById('trendPanel').innerHTML =
+          '<div style="padding:20px; font-size:12.5px; color:var(--ink-soft);">Need at least 2 months of data to draw a trend line — currently have ' + months.length + '.</div>';
+      } else {
+        const w = 640, h = 170, pad = 30;
+        const max = Math.max(...months.map(m => m.total_spent));
+        const min = Math.min(...months.map(m => m.total_spent));
+        const range = (max - min) || 1;
+        const step = (w - pad * 2) / (months.length - 1);
+        const points = months.map((m, i) => {
+          const x = pad + i * step;
+          const y = h - 15 - ((m.total_spent - min) / range) * (h - 45);
+          return [x, y];
+        });
+        const lineStr = points.map(p => p.join(',')).join(' ');
+        const areaStr = lineStr + ` ${points[points.length-1][0]},${h-10} ${points[0][0]},${h-10}`;
+        const circles = points.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${i===points.length-1?'#C23B3B':'#1E56C7'}"/>`).join('');
+        const labels = months.map((m, i) => `<text x="${points[i][0]}" y="15" text-anchor="middle">${m.month.slice(2)}</text>`).join('');
+
+        document.getElementById('trendPanel').innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}">
+            <polyline points="${lineStr}" fill="none" stroke="#1E56C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="${areaStr}" fill="rgba(30,86,199,.08)" stroke="none"/>
+            <g fill="#1E56C7">${circles}</g>
+            <g font-family="Press Start 2P, monospace" font-size="6" fill="#4E5D71">${labels}</g>
+          </svg>`;
+      }
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 
       const highest = months.reduce((a,b) => a.total_spent > b.total_spent ? a : b);
       const lowest = months.reduce((a,b) => a.total_spent < b.total_spent ? a : b);
@@ -293,6 +382,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     }
   }
 
+<<<<<<< HEAD
   function selectTrendCategory(cat){
     selectedCategory = cat;
     document.querySelectorAll('.trend-chip').forEach(chip => {
@@ -374,6 +464,8 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     });
   }
 
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   loadSummary();
 </script>
 </body>

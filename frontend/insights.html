@@ -16,8 +16,13 @@
   --white:      #FFFFFF;
   --ink:        #0B1526;
   --ink-soft:   #4E5D71;
+<<<<<<< HEAD
   --blue:       #0E8C8C;
   --blue-dark:  #0A4F4F;
+=======
+  --blue:       #1E56C7;
+  --blue-dark:  #0B2C63;
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   --green:      #1E9E5A;
   --green-dark: #146B3E;
   --amber:      #C77C1E;
@@ -151,6 +156,12 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
 <body>
 <h1 class="sr-only">FinSage AI insights — financial personality, detected subscriptions, next month's forecast, an unusual transaction, and a chat assistant that answers questions about your spending</h1>
 
+<<<<<<< HEAD
+=======
+<div class="scene"></div>
+<div class="cloud" style="width:120px;height:38px;top:6%;animation-duration:30s;"></div>
+<div class="sun"></div>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 
 <div class="app">
   <div class="win">
@@ -201,13 +212,20 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       </div>
 
       <div class="block">
+<<<<<<< HEAD
         <div class="block-title">💬 ASK FINSAGE <span style="font-weight:400;">HYBRID RAG · REAL FIGURES, NEVER LLM ARITHMETIC</span></div>
         <div class="panel">
           <div style="font-size:11px; color:var(--ink-soft); margin-bottom:10px;">Every number here is computed directly from your uploaded transactions — the LLM (if <span style="font-family:var(--mono);font-size:13px;">ANTHROPIC_API_KEY</span> is set) only explains numbers that are already correct, it never does the math itself. Without a key, you still get a correct answer from a template — just less conversational.</div>
+=======
+        <div class="block-title">💬 ASK FINSAGE <span style="font-weight:400;">RULE-BASED · REAL DATA</span></div>
+        <div class="panel">
+          <div style="font-size:11px; color:var(--ink-soft); margin-bottom:10px;">These answers are computed from your real uploaded data using simple templates — not an LLM yet. Full RAG assistant (embeddings + LLM reasoning) is Phase 5.</div>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
           <div class="chat-window" id="chatWindow">
             <div class="msg bot">Ask me about your spending — I'll compute the answer from what you've actually uploaded.</div>
           </div>
           <div class="suggest-row">
+<<<<<<< HEAD
             <span class="chip" onclick="ask('How much did I spend this month?')">This month's spend?</span>
             <span class="chip" onclick="ask('What are my top categories?')">Top categories?</span>
             <span class="chip" onclick="ask('What are my subscriptions?')">Subscriptions?</span>
@@ -218,6 +236,16 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
           <div class="chat-input-row">
             <input type="text" id="chatInput" placeholder="Type a question about your spending..." onkeydown="if(event.key==='Enter')sendChat()">
             <button class="btn-primary" id="chatAskBtn" onclick="sendChat()">ASK</button>
+=======
+            <span class="chip" onclick="ask('What is my total spend?')">Total spend?</span>
+            <span class="chip" onclick="ask('How much did I spend on food?')">Food spend?</span>
+            <span class="chip" onclick="ask('What is my top category?')">Top category?</span>
+            <span class="chip" onclick="ask('Do I have any subscriptions?')">Subscriptions?</span>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type a question about your spending..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn-primary" onclick="sendChat()">ASK</button>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
           </div>
         </div>
       </div>
@@ -238,10 +266,39 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   </div>
 </div>
 
+<<<<<<< HEAD
 <script src="shared.js"></script>
 <script>
   if (!requireAuth()) { /* redirecting to login.html */ }
 
+=======
+<script>
+function startClock(){
+  const el = document.getElementById('clock');
+  if(!el) return;
+  function tick(){
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 10000);
+}
+
+function fillTicker(items){
+  const track = document.getElementById('tickerTrack');
+  if(!track) return;
+  [...items, ...items].forEach(t => {
+    const s = document.createElement('span');
+    s.className = 'ticker-item';
+    s.innerHTML = '<i></i>' + t;
+    track.appendChild(s);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', startClock);
+
+</script>
+<script>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   const API_URL = 'http://localhost:8000';
   let cachedSummary = null;
 
@@ -250,10 +307,17 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   async function loadInsights(){
     try {
       const [summaryRes, subsRes, forecastRes, anomalyRes] = await Promise.all([
+<<<<<<< HEAD
         authFetch(API_URL + '/insights/summary'),
         authFetch(API_URL + '/insights/subscriptions'),
         authFetch(API_URL + '/insights/forecast'),
         authFetch(API_URL + '/insights/anomalies'),
+=======
+        fetch(API_URL + '/insights/summary'),
+        fetch(API_URL + '/insights/subscriptions'),
+        fetch(API_URL + '/insights/forecast'),
+        fetch(API_URL + '/insights/anomalies'),
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
       ]);
       const summary = await summaryRes.json();
       const subs = await subsRes.json();
@@ -331,6 +395,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     }
   }
 
+<<<<<<< HEAD
   function ask(q){ document.getElementById('chatInput').value = q; sendChat(); }
 
   async function sendChat(){
@@ -340,11 +405,42 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     if(!q) return;
     const win = document.getElementById('chatWindow');
 
+=======
+  // ---- Rule-based Q&A over real data — no LLM call, just templates over the fetched summary ----
+  function computeAnswer(q){
+    const s = cachedSummary;
+    if (!s || !s.categories.length) return "No data uploaded yet — upload a statement first.";
+    const ql = q.toLowerCase();
+
+    if (ql.includes('total')) return `Your total spend is ${fmt(s.total_spent)} across ${s.transaction_count} transactions.`;
+
+    for (const c of s.categories){
+      if (ql.includes(c.category.toLowerCase())){
+        return `You've spent ${fmt(c.amount)} on ${c.category} — ${c.pct}% of your total spend.`;
+      }
+    }
+
+    if (ql.includes('top') || ql.includes('most')) return `Your top category is ${s.top_category}, at ${fmt(s.categories[0].amount)} (${s.categories[0].pct}% of total spend).`;
+
+    if (ql.includes('subscription')) return "Check the subscriptions panel above — it lists what's been detected as recurring in your actual data.";
+
+    return `I can answer questions about your total spend, top category, or any specific category (${s.categories.map(c=>c.category).join(', ')}). Try one of the suggested questions above.`;
+  }
+
+  function ask(q){ document.getElementById('chatInput').value = q; sendChat(); }
+
+  function sendChat(){
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if(!q) return;
+    const win = document.getElementById('chatWindow');
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
     const userMsg = document.createElement('div');
     userMsg.className = 'msg user';
     userMsg.textContent = q;
     win.appendChild(userMsg);
     input.value = '';
+<<<<<<< HEAD
     input.disabled = true;
     askBtn.disabled = true;
     win.scrollTop = win.scrollHeight;
@@ -383,6 +479,17 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       input.focus();
       win.scrollTop = win.scrollHeight;
     }
+=======
+    win.scrollTop = win.scrollHeight;
+
+    setTimeout(() => {
+      const botMsg = document.createElement('div');
+      botMsg.className = 'msg bot';
+      botMsg.textContent = computeAnswer(q);
+      win.appendChild(botMsg);
+      win.scrollTop = win.scrollHeight;
+    }, 300);
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   }
 
   loadInsights();

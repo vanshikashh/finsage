@@ -99,6 +99,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   cursor:pointer; background:#fff; color:var(--ink); display:inline-block; }
 .chip.on{ background:var(--blue-dark); color:#fff; border-color:var(--blue-dark); }
 
+<<<<<<< HEAD
 .preview-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px dashed var(--border); font-size:12px; }
 .preview-row:last-child{ border-bottom:none; }
 .preview-row.flagged{ background:#FFF9EC; margin:0 -12px; padding:7px 12px; }
@@ -111,6 +112,8 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
 .dir-toggle button.active.credit{ background:var(--green); color:#fff; }
 .flag-dot{ width:6px; height:6px; border-radius:50%; background:var(--amber); flex-shrink:0; }
 
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 .taskbar{ position:fixed; bottom:0; left:0; right:0; height:42px; z-index:1000;
   background:linear-gradient(180deg,var(--blue),var(--blue-dark)); display:flex; align-items:center; gap:8px; padding:0 10px;
   box-shadow:0 -4px 14px rgba(0,0,0,.15); overflow-x:auto; }
@@ -155,6 +158,13 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
 <body>
 <h1 class="sr-only">FinSage — upload a bank statement to get categorized spending, a monthly wrapped, and AI-generated insights</h1>
 
+<<<<<<< HEAD
+=======
+<div class="scene"></div>
+<div class="cloud" style="width:120px;height:38px;top:6%;animation-duration:30s;"></div>
+<div class="cloud" style="width:80px;height:26px;top:14%;animation-duration:40s;animation-delay:9s;"></div>
+<div class="sun"></div>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
 
 <div class="app">
   <div class="win">
@@ -193,7 +203,11 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
           <div style="font-size:34px;">📄</div>
           <h3>DROP A FILE OR CLICK TO BROWSE</h3>
           <p>Everything below is stripped from the file before anything leaves your browser.</p>
+<<<<<<< HEAD
           <div class="filetypes"><span>.CSV</span><span style="opacity:.45;">.XLSX (soon)</span><span style="opacity:.45;">.PDF (soon)</span></div>
+=======
+          <div class="filetypes"><span>.CSV</span><span>.XLSX</span><span>.PDF</span></div>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
           <input type="file" id="fileInput" style="display:none;" accept=".csv" onchange="handleFile(this.files[0])">
         </div>
         <p style="text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:10px;">
@@ -205,6 +219,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
         <div class="progress-wrap" id="progressWrap">
           <div class="progress-line" id="progressLine"></div>
         </div>
+<<<<<<< HEAD
 
         <div id="previewWrap" style="display:none; margin-top:14px;">
           <div class="panel" style="background:#FFF9EC; border-color:#E9D48A;">
@@ -221,6 +236,8 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
             <span style="font-size:11px; color:var(--ink-soft);" id="previewSummary"></span>
           </div>
         </div>
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
       </div>
 
       <div class="block">
@@ -274,11 +291,41 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
   </div>
 </div>
 
+<<<<<<< HEAD
 <script src="shared.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
   if (!requireAuth()) { /* redirecting to login.html */ }
 
+=======
+<script>
+function startClock(){
+  const el = document.getElementById('clock');
+  if(!el) return;
+  function tick(){
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 10000);
+}
+
+function fillTicker(items){
+  const track = document.getElementById('tickerTrack');
+  if(!track) return;
+  [...items, ...items].forEach(t => {
+    const s = document.createElement('span');
+    s.className = 'ticker-item';
+    s.innerHTML = '<i></i>' + t;
+    track.appendChild(s);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', startClock);
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
   const API_URL = 'http://localhost:8000';
   let conventionSwapped = false;  // false = standard: DR=spend, CR=income
 
@@ -329,6 +376,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     document.getElementById('progressWrap').classList.add('show');
     const el = document.getElementById('progressLine');
     el.innerHTML = '';
+<<<<<<< HEAD
 
     const name = (file.name || '').toLowerCase();
     if (!name.endsWith('.csv')){
@@ -339,6 +387,8 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       return;
     }
 
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
     log('&gt; READING FILE LOCALLY IN BROWSER...');
 
     Papa.parse(file, {
@@ -464,6 +514,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
 
     log('&gt; STRIPPING ACCOUNT NUMBERS, NAMES, IDS...');
 
+<<<<<<< HEAD
     // Pre-scan: when there's a single signed Amount column (no separate DR/CR
     // columns, no Type column), figure out ONCE whether this file actually
     // uses signs/Cr-Dr markers at all. Bank exports in this format follow the
@@ -484,6 +535,8 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       });
     }
 
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
     const transactions = [];
     let skippedNoDate = 0, skippedNoAmount = 0, unresolvedDirectionCount = 0;
 
@@ -493,7 +546,11 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
 
       const maskedDesc = maskPII(row[cols.description] || '');
 
+<<<<<<< HEAD
       let amount = 0, direction = 'debit', rowWasUnresolved = false;
+=======
+      let amount = 0, direction = 'debit';
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
       if (cols.debit && cols.credit){
         const dr = parseAmount(row[cols.debit]);
         const cr = parseAmount(row[cols.credit]);
@@ -508,6 +565,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
         } else {
           const parsed = parseAmountWithSign(row[cols.amount]);
           amount = parsed.amount;
+<<<<<<< HEAD
           if (parsed.isCredit !== null){
             direction = parsed.isCredit ? 'credit' : 'debit';
           } else if (fileUsesSignedAmounts){
@@ -516,6 +574,13 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
             unresolvedDirectionCount++;
             direction = 'debit';   // no signs anywhere in the file — genuinely can't tell, flagged in the preview
             rowWasUnresolved = true;
+=======
+          if (parsed.isCredit === null){
+            unresolvedDirectionCount++;
+            direction = 'debit';  // last-resort fallback, flagged below so it's never silent
+          } else {
+            direction = parsed.isCredit ? 'credit' : 'debit';
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
           }
         }
       }
@@ -526,13 +591,21 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
         direction = direction === 'debit' ? 'credit' : 'debit';
       }
 
+<<<<<<< HEAD
       transactions.push({ date, amount, direction, merchant: maskedDesc, flagged: rowWasUnresolved });
+=======
+      transactions.push({ date, amount, direction, merchant: maskedDesc });
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
     }
 
     if (skippedNoDate) log('&gt; SKIPPED ' + skippedNoDate + ' ROWS WITH UNREADABLE DATES.');
     if (skippedNoAmount) log('&gt; SKIPPED ' + skippedNoAmount + ' ROWS WITH NO DEBIT/CREDIT AMOUNT (E.G. BALANCE-ONLY ROWS).');
     if (unresolvedDirectionCount > 0){
+<<<<<<< HEAD
       log('&gt; WARNING: ' + unresolvedDirectionCount + ' ROWS HAD NO WAY TO TELL DEBIT FROM CREDIT (no sign anywhere in the Amount column, no Cr/Dr marker, no Type column) — DEFAULTED TO DEBIT. CHECK THE PREVIEW BELOW.');
+=======
+      log('&gt; WARNING: ' + unresolvedDirectionCount + ' ROWS HAD NO WAY TO TELL DEBIT FROM CREDIT (single Amount column, no sign, no Cr/Dr marker, no Type column) — DEFAULTED TO DEBIT. CHECK THE PREVIEW BELOW.');
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
     }
 
     if (!transactions.length){
@@ -543,6 +616,7 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     const debitCount = transactions.filter(t => t.direction === 'debit').length;
     const creditCount = transactions.length - debitCount;
     log('&gt; ' + debitCount + ' DEBITS, ' + creditCount + ' CREDITS DETECTED.');
+<<<<<<< HEAD
     log('&gt; ' + transactions.length + ' TRANSACTIONS MASKED — NOTHING IDENTIFYING LEAVES THIS TAB.');
     log('&gt; REVIEW BELOW BEFORE UPLOADING — FLAGGED ROWS COULD NOT BE CONFIDENTLY CLASSIFIED AS MONEY IN VS. OUT.');
 
@@ -608,6 +682,14 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     const transactions = pendingTransactions.map(({ date, amount, direction, merchant }) => ({ date, amount, direction, merchant }));
 
     authFetch(API_URL + '/statements/upload', {
+=======
+    log('&gt; PREVIEW (first 3): ' + transactions.slice(0,3).map(t => `${t.date} · ${fmt(t.amount)} · ${t.direction} · "${t.merchant.slice(0,40)}"`).join('  |  '));
+
+    log('&gt; ' + transactions.length + ' TRANSACTIONS MASKED — NOTHING IDENTIFYING LEAVES THIS TAB');
+    log('&gt; SENDING ANONYMIZED TRANSACTIONS TO BACKEND...');
+
+    fetch(API_URL + '/statements/upload', {
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source_type: 'csv', transactions }),
@@ -620,16 +702,22 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
       log('&gt; CLASSIFYING ' + data.transactions_stored + ' TRANSACTIONS...');
       log('&gt; STORED FOR ' + (data.upload_month || 'this month') + '.');
       log('&gt; DONE. <a href="dashboard.html" style="color:#8FD9AE;">OPEN DASHBOARD →</a>');
+<<<<<<< HEAD
       document.getElementById('previewWrap').style.display = 'none';
       pendingTransactions = [];
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
       loadRecentStatements();
     })
     .catch(err => {
       log('&gt; ' + err.message);
       log('&gt; Start the backend: <span style="color:#8FD9AE;">cd backend &amp;&amp; uvicorn app.main:app --reload --port 8000</span>');
+<<<<<<< HEAD
     })
     .finally(() => {
       document.getElementById('confirmUploadBtn').disabled = false;
+=======
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
     });
   }
 
@@ -637,7 +725,11 @@ body{ margin:0; font-family:var(--body); color:var(--ink); overflow-x:hidden; }
     const statusEl = document.getElementById('apiStatus');
     const listEl = document.getElementById('recentStatements');
 
+<<<<<<< HEAD
     authFetch(API_URL + '/statements')
+=======
+    fetch(API_URL + '/statements')
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
       .then(r => { if (!r.ok) throw new Error('offline'); return r.json(); })
       .then(statements => {
         statusEl.textContent = 'BACKEND CONNECTED';

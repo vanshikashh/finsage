@@ -19,6 +19,7 @@ function fillTicker(items){
   });
 }
 
+<<<<<<< HEAD
 /* ---------- Auth ----------
    A JWT from the backend, kept in localStorage so it survives a page
    reload/tab close — this is a personal finance dashboard, not a bank's
@@ -398,3 +399,6 @@ document.addEventListener('DOMContentLoaded', () => {
   mountDesktopIcons();
   mountStartMenuAndSearch();
 });
+=======
+document.addEventListener('DOMContentLoaded', startClock);
+>>>>>>> d48cc5a63c447820e469ac70b1a9fb6e7c1f8895
